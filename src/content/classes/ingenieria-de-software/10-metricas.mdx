@@ -1,0 +1,234 @@
+---
+title: "Métricas"
+order: 10
+summary: "Las métricas de software son medidas de evaluación cuantitativa para evaluar el rendimiento, estimar el esfuerzo mediante Puntos de Casos de Uso (UCP) y medir la calidad del código fuente con LOC, LCOM, CBO y Complejidad Ciclomática."
+tags: ["metricas", "ucp", "casos-de-uso", "loc", "lcom", "cohesion", "cbo", "acoplamiento", "complejidad-ciclomatica"]
+minutes: 16
+---
+
+{/* REVISAR: Se aplicaron las indicaciones de jerarquía de encabezados entre paréntesis a lo largo del documento ("(titulo de todo el tema)", "(titulo de tema, menor que titulo de todo el tema)", "(subtitulo de la metrica de casos de uso)", etc.) como niveles Markdown (title, ## y ###) y se omitieron esas notas editoriales de los títulos visibles. */}
+
+Las **métricas** son medidas de evaluación cuantitativa que usamos comúnmente para evaluar, comparar y rastrear el rendimiento o la producción. Como la ingeniería es una disciplina cuantitativa, medir es vital. Si no mides tu trabajo, es imposible saber si el proyecto va por buen camino, si el equipo es deficiente o si el producto final es de calidad.
+
+Llevando esto a programación, una **métrica de software** es la medida de alguna característica del software que puede ser medible o contable. Son herramientas invaluables para organizar el trabajo, ya que nos permiten medir el rendimiento del software, planificar los elementos de trabajo y medir la productividad del equipo. Estas métricas se pueden clasificar en dos grupos:
+
+- **Métricas de producto:** Evalúan el resultado final, es decir, miden las características del producto que estamos construyendo. Las dos características más importantes que se miden aquí son el tamaño y complejidad del software, su calidad y su confiabilidad.
+- **Métricas de proceso:** Evalúan cómo estamos construyendo el software, midiendo las características del proceso de desarrollo. Por ejemplo, se usan para medir la eficiencia y la detección de fallas de los métodos, técnicas y herramientas que utilizamos día a día.
+
+Además, si hacemos zoom dentro de las métricas de producto, podremos ver que se dividen en dos enfoques dependiendo de si el programa está corriendo o no:
+
+- **Métricas estáticas:** Se analizan directamente sobre el código fuente, sin necesidad de ejecutar el sistema. En este grupo podemos medir cosas como el tamaño, diseño, flujo, acoplamiento, estructura y además la información y testeo.
+- **Métricas dinámicas:** A diferencia de las estáticas, estas requieren que el software esté en plena ejecución para poder capturar los datos.
+
+## Métricas para el Modelo de Requisitos y Casos de Uso
+
+Aunque existen pocas métricas de análisis y especificación, podemos adaptar las que se usan para la estimación de proyectos, siendo la más destacada la **métrica basada en casos de uso**. Esta métrica es fundamental porque nos permite estimar el costo o esfuerzo necesario para diseñar, codificar y probar el software, predecir cantidad de errores y prever el número de componentes o líneas de código del sistema al final.
+
+Su procedimiento de cálculo:
+
+- **Paso 1: Clasificar interacciones de actores.** Evaluamos cómo interactúa cada actor con el caso de uso y le asignamos un peso:
+
+| Nombre | Peso | Ejemplo |
+| :--- | :---: | :--- |
+| **Simple** | 1 | A través de una API |
+| **Media** | 2 | Mediante un protocolo |
+| **Compleja** | 3 | Por interfaz gráfica |
+
+- **Paso 2: Complejidad del caso de uso.** Contamos el número de transacciones o pasos del caso de uso:
+
+| Nombre | Núm. de transacciones | Peso |
+| :--- | :--- | :---: |
+| **Simple** | 3 o menos | 5 |
+| **Media** | Entre 4 y 7 | 10 |
+| **Compleja** | Más de 7 | 15 |
+
+- **Paso 3: Puntos casos de uso no ajustados (UUCP).** Obtendremos este valor base sumando los puntos calculados en los pasos anteriores para todos los actores y casos de uso identificados.
+
+- **Paso 4: Factores Técnicos (TCF).** Calculamos la complejidad técnica del sistema evaluando 13 factores (por ejemplo: si el sistema es distribuido, si requiere alta seguridad, su rendimiento...). A cada factor se le asigna una influencia del 0 al 5, se multiplica por su peso predefinido y aplicamos la fórmula:
+
+$$
+TCF = 0{,}6 + \left(0{,}01 \cdot \sum_{i=1}^{13} T_i\right), \quad T_i = \text{Peso}_i \cdot \text{Influencia}_i
+$$
+
+| Factor | Descripción | Peso | Influencia |
+| :---: | :--- | :---: | :---: |
+| **T1** | Sistema Distribuido | 2 | |
+| **T2** | Objetivos de rendimiento | 1 | |
+| **T3** | Eficiencia respecto al usuario final | 1 | |
+| **T4** | Procesamiento complejo | 1 | |
+| **T5** | Código reutilizable | 1 | |
+| **T6** | Instalación sencilla | 0.5 | |
+| **T7** | Fácil utilización | 0.5 | |
+| **T8** | Portabilidad | 2 | |
+| **T9** | Fácil de cambiar | 1 | |
+| **T10** | Uso Concurrente | 1 | |
+| **T11** | Características de seguridad | 1 | |
+| **T12** | Accesible por terceros | 1 | |
+| **T13** | Se requiere formación especial | 1 | |
+
+{/* GENERADO: "(NOTA PARA AGENTE IA, CONVERTIR LA FOTO DE LA FORMULA EN UNA FORMULA REAL. CONVERTIR LA TABLA EN UNA TABLA REAL, LAS IMÁGENES NO DEBEN LLEGAR A LA PAGINA WEB, SOLO LA FORMULA Y LA TABLA)" */}
+
+- **Paso 5: Factores de entorno (EF).** Evaluamos al equipo de trabajo mediante 8 factores con un peso predefinido, cuya influencia va desde el 0 al 5:
+
+$$
+EF = 1{,}4 + \left(-0{,}03 \cdot \sum_{i=1}^{8} F_i\right), \quad F_i = \text{Peso}_i \cdot \text{Influencia}_i
+$$
+
+| Factor | Descripción | Peso | Influencia |
+| :---: | :--- | :---: | :---: |
+| **F1** | Familiar con RUP | 1.5 | |
+| **F2** | Experiencia en la aplicación | 0.5 | |
+| **F3** | Experiencia con orientación a objetos | 1 | |
+| **F4** | Capacidades de análisis | 0.5 | |
+| **F5** | Motivación | 1 | |
+| **F6** | Requisitos estables | 2 | |
+| **F7** | Trabajadores a tiempo parcial | -1 | |
+| **F8** | Lenguaje complejo | -1 | |
+
+{/* GENERADO: "(IGUAL QUE ANTES, LA FOTO NO LLEGA A LA PAGINA, SOLO FORMULA Y TABLA)" */}
+
+- **Paso 6: Puntos casos de uso ajustados (UCP) y esfuerzo.** Finalmente, multiplicamos todo:
+
+$$
+UCP = UUCP \cdot TCF \cdot EF
+$$
+
+{/* GENERADO: "(CONVERTIR EN FORMULA REAL, NO DEJAR COMO TEXTO)" */}
+
+Para obtener el esfuerzo en horas-hombre ($E$), multiplicamos el $UCP$ por un factor de conversión ($CF$):
+
+$$
+E = UCP \cdot CF
+$$
+
+{/* GENERADO: "(CONVERTIR EN FORMULA)" */}
+
+Que por defecto es 20 horas-hombre. Como este esfuerzo representa solo la programación, nos permite calcular el tiempo y costo total del proyecto mediante una regla de tres.
+
+### Ventajas y desventajas
+
+Esta métrica es excelente porque se puede aplicar al comienzo del proyecto y es independiente del tamaño o habilidad inicial del equipo que lo implementará. Además, si la realiza alguien con experiencia, los valores se ajustan muy bien a la realidad.
+
+Sin embargo, tiene limitaciones: obliga a que los requisitos estén escritos como casos de uso y, más importante aún, que estén bien escritos. Además los factores técnicos y ambientales (paso 4 y 5) tienen un impacto enorme en el cálculo final, por lo que hay que tener cuidado con qué valores le asignamos.
+
+### Ejemplo de uso
+
+Imaginemos que vamos a construir un Sistema de biblioteca muy sencillo. Vamos a aplicar la métrica para descubrir cuántas horas nos tomará programarlo.
+
+- **Paso 1:** Primero identificaremos quiénes usarán el sistema y les asignaremos un peso según su complejidad.
+  - **Actor 1 (bibliotecario):** Usa el sistema a través de una pantalla o interfaz gráfica. Esto se clasificaría como "Compleja" en la tabla, lo que tiene un peso de 3.
+  - **Actor 2 (sistema del gobierno):** Se conecta a nuestra biblioteca para revisar estadísticas mediante una API. Esto es una interacción "Simple" en la tabla, con un peso de 1.
+  - **Total del paso 1:** $3 + 1 = 4$ puntos.
+
+- **Paso 2:** Ahora evaluaremos las funciones que tendrá el sistema según la cantidad de transacciones (pasos) que requieran.
+  - **Caso de uso 1 (Prestar un libro):** Imaginemos que requiere 5 pasos. Al estar en el rango de 4 a 7 transacciones, la tabla lo clasifica como "Medio" con un peso de 10.
+  - **Caso de uso 2 (Buscar un libro):** Imaginemos que necesita solo 2 pasos. Al ser igual o menor que 3, la tabla lo clasifica como "Simple" con un peso de 5.
+  - **Total del paso 2:** $10 + 5 = 15$ puntos.
+
+- **Paso 3:** Ahora vamos a sumar los resultados anteriores para obtener nuestra base:
+  - **Cálculo:** $4\ (\text{paso 1}) + 15\ (\text{paso 2}) = 19\ \text{UUCP}$.
+
+- **Paso 4:** Aquí evaluaremos 13 características del sistema de los cuales aparecen en la tabla. A estos factores les daremos un valor de influencia de 0 al 5. Imaginemos que luego de hacer el cálculo terminamos con un total de 40.
+  - Aplicaremos la fórmula: $TCF = 0{,}6 + (0{,}01 \cdot 40\ (\text{nuestro resultado}))$
+  - $0{,}6 + 0{,}4 = 1{,}0\ \text{TCF}$.
+
+- **Paso 5:** Ahora evaluaremos a nuestro equipo de trabajo en las 8 áreas de la tabla. Nuevamente les asignaremos una influencia del 0 al 5. Imaginemos que al terminar el cálculo nos dio 20. Aplicaremos la fórmula del $EF$:
+  - $1{,}4 + (-0{,}03 \cdot 20) = 0{,}8\ \text{EF}$.
+
+- **Paso 6:** Finalmente juntaremos todos los multiplicadores para obtener los Puntos de Casos de Uso Ajustados ($UCP$) y las horas de trabajo:
+  - $19\ (\text{UUCP}) \cdot 1{,}0\ (\text{TCF}) \cdot 0{,}8\ (\text{EF}) = 15{,}2\ \text{UCP}$.
+  - Para conseguir las horas de programación multiplicaremos nuestros $15{,}2\ \text{UCP}$ por el factor de conversión predeterminado de 20 horas-hombre, lo cual nos dará:
+  - $15{,}2 \cdot 20 = 304\ \text{horas-hombre}$.
+
+Esto significa que a nuestro equipo de programadores le tomará aproximadamente 304 horas escribir el código del sistema. Si tenemos en cuenta que la programación suele representar el 40% del total de un proyecto, podemos estimar que todo el proyecto tomará unas 760 horas de trabajo.
+
+## Métricas de Código Fuente y la Cohesión (LCOM)
+
+Una vez que el software ya está escrito (o mientras se escribe), necesitamos evaluar si el trabajo interno se hizo con calidad. Aquí entran las **Métricas de Código Fuente**, cuyo objetivo es permitirnos evaluar la calidad de un proyecto de forma objetiva, expresando cuantitativamente propiedades como el tamaño, la cohesión, el acoplamiento y la complejidad del código.
+
+### Métrica de Tamaño: Líneas de Código (LOC)
+
+La métrica más popular para medir el tamaño de una función, clase o sistema es la cantidad de líneas de código, conocida como **LOC** (*Lines of Code*). Para que esta métrica sea precisa y represente el esfuerzo real, es ideal que las líneas en blanco o líneas de comentarios no entren en el conteo. Es importante saber que más líneas de código no significa mejor programa. A veces optimizar y reducir el tamaño ayuda a mejorar el producto.
+
+### Métrica de Cohesión: LCOM (Lack of Cohesion Between Methods)
+
+La **cohesión** mide qué tan enfocada está una clase en una sola tarea. Lo ideal en el diseño de software es que una clase tenga alta cohesión, es decir, que todos sus componentes trabajen unidos para un único propósito. Para medir esto utilizamos **LCOM**, el cual mide la *falta de cohesión*. Esto hace que la métrica sea un poco confusa: buscamos que nuestras clases tengan una alta cohesión; por lo tanto, cuanto mayor sea el valor de LCOM, peor es el diseño de la clase, es decir, una buena clase tiene un LCOM bajo.
+
+Para poder calcularlo nos basaremos en comparar los métodos de una clase, de dos en dos, para ver si "comparten" variables. El proceso es el siguiente:
+
+- **Paso 1:** Se forma un conjunto con todos los posibles pares de métodos que existan dentro de la clase.
+- **Paso 2:** Para cada método se identifica el conjunto de atributos a los que ese método accede o utiliza.
+- **Paso 3:** Finalmente comparamos los atributos que usa el primer método con los atributos que usa el segundo.
+
+El valor de LCOM es simplemente el número de pares de métodos que **no** usan atributos en común.
+
+El concepto filosófico detrás de LCOM es que, si tu clase es realmente cohesiva, cualquier par de métodos debería tener por lo menos a un atributo en común, es decir, al elegir dos clases al azar, ambas deberían usar al menos una variable en común. {/* REVISAR: posible error, propuesta: "al elegir dos métodos al azar, ambos deberían usar al menos una variable en común" */} Si este no es el caso, lo más probable es que tu clase esté haciendo demasiadas cosas y debas separarla en clases más pequeñas.
+
+Veamos un ejemplo. Tenemos el siguiente bloque de código de una clase `cls::A`, la cual tiene variables `var::a1`, `var::a2`, `var::a3` y métodos `fn::m1`, `fn::m2`, `fn::m3`. Como se mencionó anteriormente, una clase con alta cohesión tendrá un LCOM bajo.
+
+```java
+class A {
+    int a1;
+    int a2;
+    int a3;
+
+    void m1() {
+        a1=10;
+        a2=20;
+    }
+
+    void m2() {
+        System.out.println(a1);
+        a3=30;
+    }
+
+    void m3() {
+        System.out.println(a3);
+    }
+}
+```
+
+Para hacer el cálculo vamos a seguir los pasos mencionados anteriormente:
+
+- **Paso 1: formaremos todos los pares de métodos posibles:**
+  1. `fn::m1` con `fn::m2`
+  2. `fn::m1` con `fn::m3`
+  3. `fn::m2` con `fn::m3`
+- **Paso 2: identificaremos todos los atributos que utiliza cada método:**
+  - `fn::m1`: `{a1, a2}`
+  - `fn::m2`: `{a1, a3}`
+  - `fn::m3`: `{a3}`
+- **Paso 3: vamos a buscar las intersecciones vacías.** Recordemos que LCOM cuenta los pares de métodos que **NO** tienen atributos en común:
+  - **Par `fn::m1`, `fn::m2`:** `fn::m1` utiliza `{a1, a2}`; `fn::m2` utiliza `{a1, a3}`. Ambos métodos comparten la variable `var::a1`, por lo que este par **NO** suma puntos.
+  - **Par `fn::m1` con `fn::m3`:** `fn::m1` utiliza `{a1, a2}`; `fn::m3` utiliza `{a3}`. No tienen ninguna variable en común, por lo que este par suma **1 punto** al LCOM.
+  - **Par `fn::m2` con `fn::m3`:** `fn::m2` utiliza `{a1, a3}`; `fn::m3` utiliza `{a3}`. Ambos métodos comparten la variable `var::a3`, por lo que este par **NO** suma puntos.
+
+Finalmente sumamos todos los puntos que conseguimos por par: $0 + 1 + 0 = 1\ \text{LCOM}$. Esto significa que hay 1 par de métodos en la clase que no comparten ningún estado interno de la clase.
+
+## Acoplamiento entre Objetos (CBO)
+
+Mientras que el LCOM evalúa qué tan bien trabajan juntos los elementos dentro de una misma clase, el **CBO** (*Coupling Between Objects*) evalúa qué tanto acoplamiento existe, es decir, qué tanto depende una clase `cls::A` de otras clases (por ejemplo `cls::B`, `cls::C`, etc.). A diferencia del LCOM, aquí mientras más alto el CBO de una clase, peor es su acoplamiento. Para calcular el CBO utilizamos un método muy simple: sumaremos 1 punto al CBO por cada vez que una clase `cls::A` realice alguna de las siguientes acciones con una clase `cls::B` distinta:
+
+- Llama a un método de `cls::B`.
+- Accede a un atributo de `cls::B`.
+- Hereda de `cls::B` (por ejemplo, `class A extends B`).
+- Declara una variable local, un parámetro o un tipo de retorno que sea del tipo `cls::B`.
+- Captura una excepción del tipo `cls::B` (en un bloque `kw::catch`).
+- Levanta (lanza) una excepción del tipo `cls::B` (con un `kw::throw`).
+- Crea un objeto nuevo del tipo `cls::B` (usando `new B()`).
+
+Es importante tener en cuenta que CBO es totalmente ciego al contexto detrás de las clases: no es capaz de distinguir si la dependencia es hacia una clase de dominio o hacia una clase de la biblioteca estándar del lenguaje. Por ejemplo, en C++, si tienes una clase que usa 100 veces los métodos de `std::`, CBO te dirá que esa es la peor clase que ha visto.
+
+## Complejidad Ciclomática (CC)
+
+Ya vimos cómo medir el tamaño, la cohesión interna y las dependencias externas. Ahora vamos a evaluar qué tan "enredada" es la lógica de una función/método. Su concepto central está directamente relacionado con la dificultad que tendrá un programador para mantener y testear esa función en el futuro.
+
+La **Complejidad Ciclomática** se basa en el concepto de grafos de flujos de control. En estos grafos, los "nodos" representan los comandos que se ejecutan, mientras que las aristas representan los posibles flujos de control del programa, es decir, los caminos que el programa puede tomar. Por ejemplo, imaginemos que tenemos un método que primero hace un cálculo y luego entra a un bloque `kw::if` y `kw::else`: el primer cálculo es un nodo, ese bloque `if/else` "separa" el camino principal del código en 2, es decir, durante la ejecución el código tiene 2 caminos nuevos que puede tomar.
+
+Para no tener que dibujar grafos cada vez, existe una forma matemática y rápida de calcular estos caminos, solo mirando el código fuente:
+
+$$
+CC = \text{Número de comandos de decisión (\texttt{if}, \texttt{while}, \texttt{case}, etc.) en una función} + 1
+$$
+
+Al igual que todo en ingeniería de software, no existe un número mágico que tus funciones deban tener; el valor mínimo de CC que una función puede tener es 1, o sea una línea recta de inicio a fin. Thomas McCabe sugiere que un valor razonable de CC es 10. Si tu función tiene un valor de CC mayor a 10, probablemente tenga muchos caminos lógicos y sea muy enredada.
