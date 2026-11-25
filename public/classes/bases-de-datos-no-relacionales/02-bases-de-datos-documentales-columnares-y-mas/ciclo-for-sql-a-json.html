@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root { --text: #e6edf3; --muted: #8b949e; --accent: #a78bfa; --surface-2: #1f242c; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; background: transparent;
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  svg { width: 100%; max-width: 720px; height: 265px; display: block; }
+  .box { fill: var(--surface-2); stroke: var(--muted); stroke-width: 1.6; rx: 10; }
+  .cell { fill: var(--surface-2); stroke: var(--muted); stroke-width: 1.4; transition: fill 0.18s, stroke 0.18s; }
+  .cell.green { fill: rgba(34, 197, 94, 0.28); stroke: #22c55e; stroke-width: 2.4; }
+  .code { fill: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 700; }
+  .json { fill: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+  .txt { fill: var(--text); font-size: 11.5px; text-anchor: middle; dominant-baseline: middle; }
+  .cable { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 3; }
+  #big-tables { opacity: 0; transition: opacity 0.35s; }
+  #big-tables.show { opacity: 1; }
+  #small-table { transition: opacity 0.35s; }
+  #small-table.hide { opacity: 0; }
+  #sweat { opacity: 0; transition: opacity 0.25s, transform 0.9s ease-in; }
+  #sweat.drop { opacity: 1; transform: translateY(18px); }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 720 265" aria-label="Animación de ciclo for recorriendo tabla SQL casilla por casilla para armar JSON y cansándose ante múltiples tablas con INNER JOIN">
+  <!-- Contenedor del ciclo for { } -->
+  <rect class="box" x="20" y="10" width="680" height="158" />
+  <text class="code" x="38" y="34">for (let fila of tablaSQL) &#123;</text>
+  <text class="code" x="38" y="156">&#125;</text>
+
+  <!-- Gota de sudor cómica junto al for -->
+  <g id="sweat" transform="translate(275, 14)">
+    <path d="M 10 2 C 10 2, 2 13, 2 18 A 8 8 0 0 0 18 18 C 18 13, 10 2, 10 2 Z" fill="#38bdf8" />
+  </g>
+
+  <!-- Fase 1: Tabla 3x3 adentro del for -->
+  <g id="small-table">
+    <rect id="c0" class="cell" x="220" y="42" width="85" height="28" /><text class="txt" x="262.5" y="57">id: 1</text>
+    <rect id="c1" class="cell" x="305" y="42" width="110" height="28" /><text class="txt" x="360" y="57">Teclado</text>
+    <rect id="c2" class="cell" x="415" y="42" width="85" height="28" /><text class="txt" x="457.5" y="57">$25</text>
+
+    <rect id="c3" class="cell" x="220" y="70" width="85" height="28" /><text class="txt" x="262.5" y="85">id: 2</text>
+    <rect id="c4" class="cell" x="305" y="70" width="110" height="28" /><text class="txt" x="360" y="85">Mouse</text>
+    <rect id="c5" class="cell" x="415" y="70" width="85" height="28" /><text class="txt" x="457.5" y="85">$15</text>
+
+    <rect id="c6" class="cell" x="220" y="98" width="85" height="28" /><text class="txt" x="262.5" y="113">id: 3</text>
+    <rect id="c7" class="cell" x="305" y="98" width="110" height="28" /><text class="txt" x="360" y="113">Monitor</text>
+    <rect id="c8" class="cell" x="415" y="98" width="85" height="28" /><text class="txt" x="457.5" y="113">$180</text>
+  </g>
+
+  <!-- Fase 2: Tabla SQL enorme conectada a otras tablas (INNER JOIN) -->
+  <g id="big-tables">
+    <!-- Tabla central grande 5x4 -->
+    <g transform="translate(230, 38)">
+      <rect class="cell" x="0" y="0" width="220" height="100" />
+      <line x1="0" y1="25" x2="220" y2="25" stroke="var(--muted)" />
+      <line x1="0" y1="50" x2="220" y2="50" stroke="var(--muted)" />
+      <line x1="0" y1="75" x2="220" y2="75" stroke="var(--muted)" />
+      <line x1="55" y1="0" x2="55" y2="100" stroke="var(--muted)" />
+      <line x1="110" y1="0" x2="110" y2="100" stroke="var(--muted)" />
+      <line x1="165" y1="0" x2="165" y2="100" stroke="var(--muted)" />
+      <text class="txt" x="110" y="50">Productos (Millones de filas)</text>
+    </g>
+    <!-- Tabla Categoría -->
+    <rect class="cell" x="70" y="48" width="110" height="75" />
+    <text class="txt" x="125" y="85">Categoría</text>
+    <line class="cable" x1="180" y1="85" x2="230" y2="85" />
+    <!-- Tabla Sucursal -->
+    <rect class="cell" x="500" y="48" width="110" height="75" />
+    <text class="txt" x="555" y="85">Sucursal</text>
+    <line class="cable" x1="450" y1="85" x2="500" y2="85" />
+  </g>
+
+  <!-- Archivo JSON armándose debajo del ciclo for -->
+  <rect class="box" x="20" y="180" width="680" height="74" />
+  <text class="code" x="38" y="200">JSON generado:</text>
+  <text id="json-out" class="json" x="38" y="222">[ ]</text>
+  <text id="json-out-2" class="json" x="38" y="240"></text>
+</svg>
+<script>
+  const v = n => { try { return getComputedStyle(parent.document.documentElement).getPropertyValue(n).trim(); } catch { return ""; } };
+  function syncTheme() {
+    ['--text', '--muted', '--accent', '--surface-2'].forEach(k => {
+      const val = v(k);
+      if (val) document.documentElement.style.setProperty(k, val);
+    });
+  }
+  syncTheme();
+  try {
+    new MutationObserver(syncTheme).observe(parent.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+  } catch {}
+
+  const $ = id => document.getElementById(id);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const steps = [
+    ['[ { "id": 1 }', ''],
+    ['[ { "id": 1, "nombre": "Teclado" }', ''],
+    ['[ { "id": 1, "nombre": "Teclado", "precio": 25 } ]', ''],
+    ['[ { "id": 1, "nombre": "Teclado", "precio": 25 }, { "id": 2 }', ''],
+    ['[ { "id": 1, "nombre": "Teclado", "precio": 25 }, { "id": 2, "nombre": "Mouse" }', ''],
+    ['[ { "id": 1, "nombre": "Teclado", "precio": 25 }, { "id": 2, "nombre": "Mouse", "precio": 15 } ]', ''],
+    ['[ { "id": 1, ... }, { "id": 2, ... },', '  { "id": 3 } ]'],
+    ['[ { "id": 1, ... }, { "id": 2, ... },', '  { "id": 3, "nombre": "Monitor" } ]'],
+    ['[ { "id": 1, ... }, { "id": 2, ... },', '  { "id": 3, "nombre": "Monitor", "precio": 180 } ]']
+  ];
+
+  async function loop() {
+    while (true) {
+      $('small-table').classList.remove('hide');
+      $('big-tables').classList.remove('show');
+      $('sweat').classList.remove('drop');
+      for (let i = 0; i < 9; i++) $('c' + i).classList.remove('green');
+      $('json-out').textContent = '[ ]';
+      $('json-out-2').textContent = '';
+      await wait(450);
+
+      for (let i = 0; i < 9; i++) {
+        if (i > 0) $('c' + (i - 1)).classList.remove('green');
+        $('c' + i).classList.add('green');
+        $('json-out').textContent = steps[i][0];
+        $('json-out-2').textContent = steps[i][1];
+        await wait(380);
+      }
+      $('c8').classList.remove('green');
+      await wait(450);
+
+      // Aparece la nueva tabla gigante conectada por INNER JOIN y el ciclo for suda
+      $('small-table').classList.add('hide');
+      $('big-tables').classList.add('show');
+      $('sweat').classList.add('drop');
+      $('json-out').textContent = '// Múltiples INNER JOIN (Productos + Categoría + Sucursal)...';
+      $('json-out-2').textContent = '// Recorrer y transformar casilla a casilla con for{} se vuelve demasiado pesado';
+      await wait(2400);
+    }
+  }
+  loop();
+</script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+---
+title: "Bases de datos documentales, columnares y más"
+order: 2
+summary: "Comparación entre sistemas OLTP y OLAP, teorema CAP con Apache Cassandra, almacenamiento físico orientado a filas y columnas, algoritmos de compresión de datos y bases de datos documentales con MongoDB y BSON."
+tags: ["oltp", "olap", "etl", "elt", "cassandra", "cap", "columnar", "compresion", "json", "xml", "mongodb", "bson"]
+minutes: 21
+---
+
+import Figure from '../../../components/Figure.astro';
+import Demo from '../../../components/Demo.astro';
+
+## SQL y OLTP
+
+El principal enfoque de las bases de datos SQL es el manejo de datos mediante sistemas **OLTP** (procesamiento de transacciones en línea). Este tipo de sistema está diseñado para ejecutar transacciones cotidianas en tiempo real, de manera muy rápida y con alta concurrencia.
+
+Una **transacción** es una unidad lógica de trabajo que agrupa una o más operaciones y se ejecuta como un todo invisible. Para el usuario puede parecer una sola acción, pero para el sistema implica múltiples pasos que deben completarse con éxito en su totalidad.
+
+Las características principales que definen a un sistema OLTP son:
+
+- **Operaciones rápidas:** Diseñadas para ejecutarse en milisegundos.
+- **Conformidad ACID:** Aseguran que las transacciones sean seguras, íntegras e indivisibles.
+- **Alta concurrencia:** Permiten que múltiples usuarios operen sobre la base de datos al mismo tiempo sin generar conflictos (como el bloqueo de asientos).
+- **Bases de datos normalizadas:** Su estructura de tablas está diseñada para evitar la redundancia y duplicidad de la información.
+- **Alta disponibilidad:** Sistemas preparados para operar de forma continua.
+
+## Evolución hacia NoSQL y sistemas OLAP
+
+Como se mencionó en clases anteriores, la llegada del internet y el uso masivo de aplicaciones web obligó a las empresas a buscar alternativas fuera de las bases de datos SQL; por esta razón es que nacieron las bases de datos **NoSQL**.
+
+Además del almacenamiento de datos, las empresas que ofrecían servicios gratuitos necesitaban encontrar formas de rentabilizar sus negocios. Para ello, requerían generar reportes y métricas que les permitieran entender el comportamiento de los usuarios y tomar decisiones estratégicas.
+
+Es aquí donde entra en juego el sistema **OLAP** (Procesamiento analítico en línea). Mientras OLTP se encarga de registrar las operaciones rápidas del día a día, OLAP está diseñado para analizar grandes volúmenes de datos históricos de forma rápida y multidimensional. Su propósito principal es estudiar la información almacenada para descubrir patrones y ayudar en la toma de decisiones de negocio.
+
+Las principales características de un sistema OLAP son:
+
+- **Consultas complejas y agregación:** Permiten procesar operaciones analíticas pesadas.
+- **Datos históricos:** No operan sobre el dato "en vivo", sino sobre información recopilada a lo largo del tiempo.
+- **Baja frecuencia de escritura:** Los datos se escriben masivamente en lotes, pero se leen constantemente.
+- **Estructura desnormalizada:** A diferencia de OLTP, la redundancia es aceptable si mejora la velocidad de lectura.
+- **Análisis multidimensional:** Permite cruzar múltiples variables (como tiempo, región y producto).
+
+Algunas bases de datos orientadas a OLAP son **ClickHouse**, **Google BigQuery**, **Amazon Redshift**, **Apache Druid** y **Snowflake**.
+
+Además, para llevar los datos desde una base de datos operativa hasta estos sistemas analíticos, se utilizan procesos de integración de datos; entre estos dos paradigmas destacan:
+
+- **Proceso ETL (Extraer, Transformar, Cargar):** Los datos se extraen de las fuentes originales, se limpian y estructuran en un servidor intermedio (conocido como *staging*) y, finalmente, se envían ya procesados y listos al repositorio final.
+- **Proceso ELT (Extraer, Cargar, Transformar):** Los datos se extraen de las fuentes y se envían en crudo (*raw data*) directamente al almacén o lago de datos. Las transformaciones se realizan posteriormente dentro del mismo almacén, aprovechando la enorme potencia de procesamiento que ofrece la nube.
+
+## Apache Cassandra y CAP
+
+{/* GENERADO: "(AÑADIR LA SIGUIENTE IMAGEN DE CASSANDRA EN LA BARRA LATERAL DE LA PAGINA)" */}
+
+<Figure
+  src="/classes/bases-de-datos-no-relacionales/02-bases-de-datos-documentales-columnares-y-mas/logo-cassandra.png"
+  alt="Logotipo de Apache Cassandra"
+  side="right"
+/>
+
+**Apache Cassandra** nació como una base de datos OLTP de altísima escala, no como un motor OLAP. Esta base de datos fue creada para operar en vivo, aunque también participa en el proceso de consolidación de datos para su uso posterior en analítica. Cassandra fue creada específicamente para solucionar problemas a gran escala, como lo son: alta disponibilidad, distribución mundial, muchas escrituras, tolerancia a fallos, replicación automática, etc. Para poder lograr esto, Cassandra tiene una filosofía muy clara: prioriza disponibilidad por sobre la consistencia inmediata estricta. Esta decisión arquitectónica se fundamenta en un principio clave de los sistemas distribuidos.
+
+### El teorema CAP
+
+También llamado **Conjetura de Brewer**, este teorema de las ciencias de la computación establece que es imposible que un sistema distribuido garantice simultáneamente tres características:
+
+- **Consistencia (Consistency - C):** Cualquier lectura recibe como respuesta la escritura más reciente o, en su defecto, un error.
+- **Disponibilidad (Availability - A):** Cualquier petición recibe una respuesta no errónea, pero sin la garantía de que esta contenga la escritura más reciente.
+- **Tolerancia al particionado (Partition Tolerance - P):** El sistema sigue operando incluso si un número arbitrario de mensajes se retrasan o se descartan entre los nodos de la red.
+
+<Figure
+  src="/classes/bases-de-datos-no-relacionales/02-bases-de-datos-documentales-columnares-y-mas/teorema-cap.png"
+  alt="Diagrama de Venn del Teorema CAP con Consistency, Availability y Partition Tolerance"
+  side="full"
+/>
+
+La regla de oro del Teorema CAP es que un sistema distribuido solo puede ofrecer dos de las tres características deseadas. Esto aplica la misma lógica de los servicios comerciales bajo el lema *"Barato, Bueno y Rápido: Elija Dos"*:
+
+- **CA (Consistencia + Disponibilidad):** Bases de datos relacionales tradicionales como MySQL y PostgreSQL.
+- **AP (Disponibilidad + Tolerancia al particionado):** Sistemas como Cassandra, Riak, CouchDB y DynamoDB.
+- **CP (Consistencia + Tolerancia al particionado):** Sistemas como MongoDB, HBase, Redis y Memcache.
+
+## Modelos de almacenamiento físico
+
+### Bases de datos orientadas a filas (Row-Oriented)
+
+El modelo *row-oriented* almacena físicamente los datos agrupando los campos de cada registro de manera contigua en el disco o la memoria. Esto significa que toda la información de una sola entidad (por ejemplo, el ID, nombre y edad de `"Carlos"`) se guarda junta.
+
+<Figure
+  src="/classes/bases-de-datos-no-relacionales/02-bases-de-datos-documentales-columnares-y-mas/row-based-storage.png"
+  alt="Esquema de almacenamiento orientado a filas (Row-based Storage) con las columnas ID, Name y City"
+  side="full"
+/>
+
+Sin embargo, esta disposición hace que ciertas lecturas analíticas sean más lentas. Si quisieras calcular el promedio de todas las edades de tus usuarios, la "aguja" lectora del disco tendría que dar saltos de forma lineal, pasando por los nombres y los IDs que no te interesan, para poder buscar y extraer únicamente los valores de las edades.
+
+### Bases de datos orientadas a columnas (Column-Oriented)
+
+Para solucionar el problema anterior, especialmente en entornos OLAP, existen las bases de datos columnares, como **ClickHouse**. Este sistema almacena los datos de una tabla agrupados por columnas en lugar de filas. Es decir, todas las edades de todos los usuarios se guardan contiguamente en un sector.
+
+<Figure
+  src="/classes/bases-de-datos-no-relacionales/02-bases-de-datos-documentales-columnares-y-mas/column-based-storage.png"
+  alt="Esquema de almacenamiento orientado a columnas (Column-based Storage) agrupando datos por columna"
+  side="full"
+/>
+
+Las ventajas físicas de este modelo son enormes para la analítica:
+
+- **Lectura Secuencial:** Si necesitas el promedio de edades, la aguja del disco viaja directamente al sector donde están las edades y las lee de corrido (de forma secuencial), sin saltar entre datos innecesarios.
+- **Optimización:** Están altamente optimizadas para OLAP.
+- **Eficiencia:** Permiten una mayor compresión de los datos y posibilitan el procesamiento vectorizado.
+
+### Bases de datos de columnas anchas (Wide-Column)
+
+Adicionalmente existe un modelo híbrido dentro del mundo NoSQL llamado almacén de columnas anchas. Este tipo de base de datos organiza la información usando tablas, filas y columnas, pero se diferencia por tener un esquema totalmente flexible. Por ejemplo, en una misma tabla, una fila correspondiente a una manzana puede tener columnas como `"Color"` y `"Peso"`, mientras que la fila de un televisor puede tener columnas completamente distintas como `"Resolución"` o `"Pulgadas"`.
+
+<Figure
+  src="/classes/bases-de-datos-no-relacionales/02-bases-de-datos-documentales-columnares-y-mas/wide-column-storage.png"
+  alt="Estructura de base de datos de columnas anchas (Wide-Column) con filas Row A y Row B y columnas independientes"
+  side="full"
+/>
+
+## Almacenamiento y compresión de datos
+
+El proceso estándar para almacenar datos consta de tres pasos muy simples:
+
+1. La base de datos recibe el dato.
+2. Se ordena.
+3. Se comprime.
+
+### ¿Qué significa comprimir?
+
+En computación, **comprimir** es reducir el tamaño en bytes que ocupa un archivo o flujo de datos mediante algoritmos matemáticos. El objetivo principal es eliminar redundancias o compactar la información de la forma más eficiente posible.
+
+Para entender la importancia de la compresión, primero debemos entender el disco duro. Podemos imaginar al disco como una carretera donde los autos son la información guardada y los espacios entre ellos son los sectores vacíos donde podemos posicionar más datos.
+
+Con el tiempo, esta información se desordena. Para solucionarlo existe la **desfragmentación**, un proceso que realiza el sistema operativo para mover y reorganizar la información dispersa dentro de los discos, mejorando así los tiempos de acceso y escritura. Un disco desfragmentado agrupa los archivos relacionados de manera contigua.
+
+<Demo
+  src="/classes/bases-de-datos-no-relacionales/02-bases-de-datos-documentales-columnares-y-mas/desfragmentacion-disco.html"
+  title="Diferencia entre un disco sin desfragmentar y desfragmentado mediante la analogía de autos y carreteras"
+  height={240}
+/>
+
+{/* GENERADO: "(AÑADIR AQUÍ UNA ANIMACION QUE MUESTRE LA DIFERENCIA ENTRE SIN DESFRAGMENTAR Y DESFRAGMENTADO, UTILIZA EL EJEMPLO DE LOS AUTOS Y LAS CARRETERAS PARA MOSTRAR EL ANTES Y EL DESPUES)" */}
+
+## Algoritmos de Compresión
+
+Así como se aplican algoritmos para la desfragmentación, se aplican algoritmos específicos para comprimir los datos una vez ordenados. Los más conocidos en el ámbito de las bases de datos son los siguientes:
+
+### Run-Length Encoding (RLE)
+
+Si en un fichero una secuencia aparece repetida como `str::"AAAAAA"` (que ocuparía 6 bytes), este algoritmo almacena simplemente `str::"6A"` (ocupando solo 2 bytes). Es excelente para columnas con datos muy repetidos, como categorías, estados o países.
+
+<Figure
+  src="/classes/bases-de-datos-no-relacionales/02-bases-de-datos-documentales-columnares-y-mas/run-length-encoding.png"
+  alt="Diagrama de Run-Length Encoding comprimiendo la secuencia a, a, a, b, c, c, c, c en a, 3, b, 1, c, 4"
+  side="full"
+/>
+
+### Dictionary Encoding
+
+Construye un "diccionario" asignando un número entero a cada valor único. Por ejemplo, si tenemos los estados: `['active', 'active', 'inactive', 'active', 'pending']`, el sistema creará un diccionario como: `{0: 'active', 1: 'inactive', 2: 'pending'}` y luego guardará solo una secuencia de números `[0, 0, 1, 0, 2]` que representa los estados originales. Esto reduce enormemente el almacenamiento y acelera comparaciones.
+
+<Figure
+  src="/classes/bases-de-datos-no-relacionales/02-bases-de-datos-documentales-columnares-y-mas/columnas-contiguas-int-string.png"
+  alt="Columnas INT y STRING almacenadas de forma contigua en bruto o comprimidas con sus respectivos códecs"
+  side="full"
+/>
+
+### Bit Packing
+
+Optimiza el espacio almacenando múltiples valores pequeños en una sola unidad de memoria, usando solo la cantidad exacta de bits necesarios. Por ejemplo, un valor booleano normalmente ocupa 1 byte (8 bits) entero; con esta técnica, puedes guardar 8 valores booleanos diferentes dentro de ese mismo byte.
+
+<Figure
+  src="/classes/bases-de-datos-no-relacionales/02-bases-de-datos-documentales-columnares-y-mas/bit-packing.png"
+  alt="Comparación entre valores sin comprimir (00000027, 00000032, 00000004) y empaquetados con Bit Packing (27, 32, 04)"
+  side="full"
+/>
+
+### Delta encoding
+
+En lugar de almacenar los valores completos de una secuencia, **Delta Encoding** guarda únicamente las diferencias matemáticas entre un dato y el siguiente.
+
+<Figure
+  src="/classes/bases-de-datos-no-relacionales/02-bases-de-datos-documentales-columnares-y-mas/delta-encoding.png"
+  alt="Diagrama de Delta Encoding mostrando Raw data (32, 33, 31, 32, 74, 22) y sus diferencias sucesivas (32, 1, -2, 1, 42, -52)"
+  side="full"
+/>
+
+En el ejemplo podemos ver cómo funciona: tenemos los valores `32, 33, 31, 32, 74` y `22`. Para no guardar los datos enteros ocupamos algún tipo de lógica matemática; en el primer ejemplo podemos ver cómo guardamos solo el primer valor, las celdas restantes utilizan este primer valor como "Referencia" y las operaciones matemáticas van usando el valor anterior como referencia; es por esto que la casilla número 2 dice `"-2"` y no `"-1"`, ya que la casilla anterior representa `"32 + 1 = 33"` y `33 - 2 = 31`.
+
+### Frame of reference
+
+Es una extensión del empaquetado de bits donde se define un "marco" o valor mínimo de referencia. Luego los demás valores se almacenan simplemente como el desplazamiento o la diferencia respecto a ese marco original, usando números mucho más pequeños.
+
+<Figure
+  src="/classes/bases-de-datos-no-relacionales/02-bases-de-datos-documentales-columnares-y-mas/frame-of-reference.png"
+  alt="Diagrama de Frame of Reference tomando 10000000 como marco base y guardando únicamente los desplazamientos 27, 32 y 00"
+  side="full"
+/>
+
+Gracias a todo este proceso, las bases de datos columnares logran una victoria técnica fundamental en la analítica: leen menos columnas, realizan lecturas secuenciales directas y aplican niveles de compresión muchísimo más altos que las bases de datos relacionales tradicionales.
+
+## Desafío de formateo de datos
+
+Hasta ahora hemos visto que tanto bases de datos SQL y NoSQL funcionan manejando datos de forma relativamente estructurada. Sin embargo, cuando construimos una aplicación, la información que extraemos de la memoria de la base de datos no puede enviarse directamente al frontend tal como sale. Para que distintos sistemas puedan comunicarse e intercambiar esta información con significado, primero debemos convertir esos datos a formatos estándar como **JSON** o **XML**.
+
+| `id` | `platillo` | `categoria` | `precio` |
+|---:|---|---|---:|
+| 1 | Hamburguesa clásica | Comida | 4500 |
+| 2 | Papas fritas | Acompañamiento | 2000 |
+| 3 | Refresco mediano | Bebida | 1500 |
+
+{/* GENERADO: "(AÑADIR AQUÍ UNA TABLA SQL ESTANDAR QUE MUESTRE DATOS DE UN MENU DE UN RESTAURANTE DE COMIDA RAPIDA, SIMPLE Y CORTA, NO MAS DE 3 PLATILLOS)" */}
+
+### El formato JSON
+
+El formato **JSON** o *JavaScript Object Notation* es un formato muy popular el cual almacena los datos en notación de tipo objetos.
+
+```json title="menu.json"
+[
+  { "id": 1, "platillo": "Hamburguesa clásica", "categoria": "Comida", "precio": 4500 },
+  { "id": 2, "platillo": "Papas fritas", "categoria": "Acompañamiento", "precio": 2000 },
+  { "id": 3, "platillo": "Refresco mediano", "categoria": "Bebida", "precio": 1500 }
+]
+```
+
+{/* GENERADO: "(AÑADIR AQUÍ LA REPRESENTACION DE LA TABLA SQL EN JSON PARA VER LA DIFERENCIA)" */}
+
+### El formato XML
+
+**XML** o *eXtensible Markup Language* es un formato de texto que estructura los datos utilizando etiquetas similares a HTML; una de sus principales características es que es fácil de leer tanto para humanos como máquinas.
+
+```xml title="menu.xml"
+<menu>
+  <platillo id="1">
+    <nombre>Hamburguesa clásica</nombre>
+    <categoria>Comida</categoria>
+    <precio>4500</precio>
+  </platillo>
+  <platillo id="2">
+    <nombre>Papas fritas</nombre>
+    <categoria>Acompañamiento</categoria>
+    <precio>2000</precio>
+  </platillo>
+  <platillo id="3">
+    <nombre>Refresco mediano</nombre>
+    <categoria>Bebida</categoria>
+    <precio>1500</precio>
+  </platillo>
+</menu>
+```
+
+{/* GENERADO: "(AÑADIR AQUÍ UN BLOQUE DE CODIGO QUE MUESTRE LO MISMO QUE EN JSON PERO EN EL FORMATO XML)" */}
+
+### Problema práctico
+
+Imaginemos que necesitamos mostrar los productos de una tienda en una página web mediante una ruta o API. En una base de datos relacional primero tendríamos que escribir una consulta SQL para poder extraer los datos. Luego la base de datos nos responderá devolviendo filas y columnas las cuales nosotros tendremos que recorrer (por ejemplo con un ciclo `kw::for`) para poder transformarlas manualmente a un formato JSON o XML.
+
+Este proceso de extracción y conversión toma tiempo y vuelve el desarrollo más engorroso, ya que nos obliga a llenar nuestros programas de condicionales y estructuras de datos solo para devolver información válida y bien estructurada.
+
+El escenario se vuelve aún más difícil cuando las tablas están relacionadas. Si cada producto ahora pertenece a una `"Categoría"` y a una `"Sucursal"`, la consulta SQL ya no es simple: requiere el uso de múltiples `INNER JOIN` para unir todas las tablas. Aunque hoy en día los desarrolladores utilizan ORM para facilitar esto, cualquier pequeño cambio en la información obliga a modificar las consultas SQL o las funciones de transformación.
+
+<Demo
+  src="/classes/bases-de-datos-no-relacionales/02-bases-de-datos-documentales-columnares-y-mas/ciclo-for-sql-a-json.html"
+  title="Recorrido de una tabla SQL casilla por casilla con un ciclo for para construir JSON y su dificultad al unir múltiples tablas"
+  height={275}
+/>
+
+{/* GENERADO: "(AÑADIR AQUÍ UNA ANIMACION DONDE SE MUESTRE: UN CICLO FOR EN CODIGO CON LLAVES (TIPO for{ }) ADENTRO DEL CICLO HAY UNA TABLA 3X3 QUE REPRESENTA UNA TABLA SQL, LA ANIMACION MUESTRA COMO EL CICLO FOR VA CASILLA A CASILLA EXTRAYENDO INFORMACION, DEBAJO DE ESTE CICLO FOR DEBE IR ARMANDOSE UN ARCHIVO JSON, LA CASILLA ACTUAL DEBE MOSTRARSE EN VERDE. LA IDEA ES MOSTRAR COMO RECORRER UNA TABLA SQL CON CICLOS FOR ES LENTO, POR ESTO UNA VEZ QUE ESA ANIMACION TERMINE, APARECERA UNA NUEVA TABLA SQL MUCHISIMO MAS GRANDE QUE ESTA CONECTADA A OTRAS TABLAS, AQUÍ EL CICLO FOR SOLTARA UNA GOTA DE SUDOR, DEMOSTRANDO QUE ESTA \"CANSADO\" DE MANER COMICA)" */}
+
+## Bases de datos Documentales
+
+Las **bases de datos documentales**, específicamente **MongoDB**, nacen como respuesta a la necesidad de almacenar información estructurada de la misma manera en que las aplicaciones la consumen.
+
+### Orígenes y Nuevo Paradigma
+
+MongoDB fue creada en 2007 en Nueva York por los emprendedores Dwight Merriman, Eliot Horowitz y Kevin Ryan bajo la empresa **10gen**. Curiosamente, la empresa buscaba inicialmente crear una solución en la nube, pero el motor de base de datos que desarrollaron en paralelo terminó siendo su producto estrella. Este motor introdujo un paradigma que rompía con los conceptos tradicionales de SQL, como lo son:
+
+- Las tablas pasan a llamarse **Colección**.
+- Las filas pasan a llamarse **Documento**.
+- Las columnas pasan a llamarse **Campo**.
+
+Una de las ventajas principales de MongoDB es que su motor gestiona automáticamente características avanzadas como el *sharding*, la creación de clústeres y la replicación, eliminando además la necesidad de usar `JOIN`s complejos para mostrar la información.
+
+Uno de los aspectos arquitectónicos vitales de los documentos en MongoDB es que tienen un límite estricto de **16 MB**. Esto existe por tres razones técnicas:
+
+- **Rendimiento en RAM:** Mongo carga los documentos directamente en la memoria RAM; archivos más grandes asfixiarían el rendimiento del sistema.
+- **Red:** Protege el ancho de banda, evitando congestionar el servicio al enviar grandes bloques de información de una sola vez.
+- **Buenas Prácticas:** Obliga a los desarrolladores a mantener un diseño de datos limpio, normalizado y acotado.
+
+### JSON vs BSON
+
+Para nosotros los humanos, interactuar con los datos es sencillo, ya que seguimos la estructura **JSON** donde: usamos las llaves `{}` para definir objetos, los corchetes `[]` para listas, separamos elementos con la coma `,`, asignamos valores con dos puntos `:` y escribimos las variables usando comillas dobles `"`.
+
+Sin embargo, internamente MongoDB no trabaja con JSON puro, sino con **BSON** (*Binary JSON*). JSON es un lenguaje de alto nivel creado para que lo entienda un humano. BSON, por otro lado, es una representación binaria diseñada específicamente para que las máquinas puedan almacenar, recorrer y entender los datos fácilmente. Además BSON soporta tipos de datos más avanzados que JSON, como lo son fechas y `BinData`.
+
+```json title="Documento en JSON (texto legible por humanos)"
+{
+  "hola": "mundo"
+}
+```
+
+Representación equivalente del mismo documento en **BSON** (secuencia binaria con prefijos de tamaño en bytes, códigos de tipo y terminadores nulos):
+
+```txt title="Documento en BSON (representación binaria en bytes)"
+\x16\x00\x00\x00             // Tamaño total del documento: 22 bytes (int32)
+\x02                         // Tipo de dato 0x02 = String UTF-8
+hola\x00                     // Nombre del campo terminado en byte nulo
+\x06\x00\x00\x00mundo\x00    // Largo del string (6 bytes) + valor "mundo" + nulo
+\x00                         // Byte final de cierre del documento
+```
+
+{/* GENERADO: "(AÑADIR AQUÍ DOS BLOQUES DE CODIGO QUE MUESTREN LA DIFERENCIA ENTRE BSON Y JSON, AMBOS BLOQUES DE CODIGO TIENEN QUE TENER UNA SEPARACION Y NO ESTA PEGADOS UNO AL OTRO)" */}
+
+Finalmente surge un desafío en el desarrollo: la gran flexibilidad de MongoDB permite guardar documentos sin una estructura estricta, lo que puede causar desorden o que olvidemos qué variables existen si no queda registrado por escrito. Para solucionar esto, del mismo modo que SQL tiene los ORM, el entorno documental tiene los **ODM** (*Object Document Mapper*) llamado **Mongoose**. Mongoose nos permite inyectar un grado de orden, agregando esquemas fijos a las colecciones de Mongo, los cuales podemos configurar para que el sistema valide y alerte automáticamente si un dato requerido falta o es inexistente.
