@@ -1,0 +1,210 @@
+---
+title: "Autómatas Finitos y Subconjuntos"
+order: 1
+summary: "Autómatas Finitos Determinísticos (AFD) y No Determinísticos (AFND), diseño por estados, tablas de transiciones, configuraciones, clausura-ε y transformación mediante el método de subconjuntos."
+tags: ["automatas", "afd", "afnd", "clausura-epsilon", "subconjuntos", "transiciones"]
+minutes: 25
+---
+
+import Figure from '../../../components/Figure.astro';
+import Demo from '../../../components/Demo.astro';
+
+## Autómatas Finitos Determinísticos (AFD)
+
+Un **autómata finito determinístico** es una máquina lectora muy básica y rígida, la cual tiene que decidir si un texto es válido o inválido. Tiene restricciones específicas como:
+
+- Recorre el *string* de izquierda a derecha, un símbolo a la vez.
+- No puede volver atrás ni reescribir nada.
+- No tiene memoria; su única "memoria" es el estado actual en el que se encuentra. Al terminar de leer el *string*, decide si es válido o no dependiendo de en qué clase de estado quedó, si es un estado final o no.
+
+Todos los autómatas, sin importar si son determinísticos o no, se escriben de la misma forma, mediante una **Quíntupla Matemática**, la cual tiene los elementos:
+
+{/* GENERADO: "(Cambiar aquí las letras por su tipografia correcta)" */}
+
+- $K$: Representa los estados del autómata, como lo son $q_0, q_1, q_2$.
+- $\Sigma$: Representa tu alfabeto, es decir, los caracteres que acepta tu lenguaje; por ejemplo $\{$`str::a`$,$ `str::b`$\}$ significa que la letra `str::"c"` no es aceptada.
+- $\Delta$ o $\delta$: Son las reglas de transición o "flechas"; representan cada estado y los movimientos permitidos desde ese estado.
+- $s$: representa el estado donde empieza el autómata.
+- $F$: representa todos los estados considerados como "finales".
+
+El autómata AFD es un soldado obediente. Su regla fundamental es el **determinismo**, es decir, para cada estado y cada símbolo que lea, debe existir exactamente una flecha que le diga a dónde ir. No se permite quedarse sin opciones o caminos duplicados (por ejemplo, el carácter `str::b` te lleva a dos estados al mismo tiempo o a ninguno).
+
+A continuación se muestra la representación de un grafo, utilizando **Diagrama de Estados**:
+
+<Demo
+  src="/classes/fundamentos-de-la-computacion/01-automatas-finitos-y-subconjuntos/afd-ejemplo-reglas.html"
+  title="Diagrama de estados de un AFD simple con estados q0, q1 y q2"
+  height={230}
+/>
+
+{/* GENERADO: "(AÑADIR AQUÍ UN AUTOMATA AFD DIBUJADO CON GRAFOS, SIMPLE PERO QUE MUESTRE LAS LIMITACIONES, SE DEBE PRESTAR ESPECIAL ATENCION A QUE TODAS LAS FLECHAS SE VEAN BIEN Y QUE SE RESPETEN LAS REGLAS DE QUE EL ESTADO INICIAL TIENE UNA FLECHA QUE VIENE DE \"AFUERA\", LOS ESTADOS FINALES TIENEN DOBLE CIRCULO, CADA FLECHA TIENE EL CARÁCTER QUE APLICA ESE MOVIMIENTO, Y SE USA LA TERMINOLOGIA q0, q1… qn PARA LOS NOMBRES DE LOS ESTADOS, CON LOS NUMEROS EN SUBINDICE. ESTA REGLA APLICARA PARA TODOS LOS AUTOMATAS DE ESTE ARCHIVO)" */}
+
+### Tip para armar un AFD
+
+Nunca debes intentar dibujar flechas a ciegas. La técnica oficial es hacerte la siguiente pregunta: *¿Qué información mínima necesito saber de lo ya leído para decidir al final?*
+
+Por ejemplo, veamos el siguiente problema: nos piden un AFD que acepte un número impar de letras `str::"a"`. El autómata no necesita saber si leíste 5, 7 o 1000 letras. Solo necesita recordar dos conceptos: "llevo una cantidad par" o "llevo una cantidad impar". Esto significa que tu autómata solo requiere 2 estados.
+
+<Demo
+  src="/classes/fundamentos-de-la-computacion/01-automatas-finitos-y-subconjuntos/afd-impar-a.html"
+  title="AFD que acepta cadenas con un número impar de letras a"
+  height={220}
+/>
+
+{/* GENERADO: "(AÑADIR AQUÍ EL AUTOMATA QUE RESUELVE EL PROBLEMA PROPUESTO, RESPETANDO LAS REGLAS PROPUESTAS ANTERIORMENTE)" */}
+
+## Autómata Finito No Determinístico (AFND)
+
+El **AFND** rompe las reglas del AFD para hacer un diseño más humano y resumido. Sus principales características y diferencias del AFD son:
+
+- **Permite múltiples opciones:** Estando en un estado y leyendo la letra `str::"a"`, puede tener dos flechas distintas que lo lleven a lugares separados al mismo tiempo, o puede no tener ninguna flecha y ese camino simplemente "muere".
+
+<Demo
+  src="/classes/fundamentos-de-la-computacion/01-automatas-finitos-y-subconjuntos/diferencia-afd-afnd.html"
+  title="Diferencia entre AFND con múltiples transiciones para 'a' y AFD agrupando destinos"
+  height={230}
+/>
+
+{/* GENERADO: "(AÑADIR AQUÍ LA DIFERENCIA ENTRE AFD Y AFND, NO NECESITA TENER SENTIDO, PERO TIENE QUE MOSTRAR COMO EL AFD NO PUEDE TENER DOS MOVIMIENTOS POR LA MISMA LETRA, MIENTRAS EL AFND SI PUEDE, MOSTRAR ESPECIFICAMENTE COMO EL AFD TIENE QUE ESCRIBIRSE PARA PERMITIR ESTO)" */}
+
+- **Permite utilizar Épsilon ($\varepsilon$):** Se puede tener transiciones marcadas con la letra $\varepsilon$, las cuales le permiten al autómata "avanzar" sin tener que leer ninguna letra, es decir, avanzar "gratis" por así decirlo.
+
+<Demo
+  src="/classes/fundamentos-de-la-computacion/01-automatas-finitos-y-subconjuntos/afnd-epsilon-animacion.html"
+  title="Animación de AFND con transición épsilon que avanza sin consumir caracteres"
+  height={235}
+/>
+
+{/* GENERADO: "(AÑADIR AQUÍ UNA ANIMACION DE UN AUTOMATA AFND, ARRIBA DEL AUTOMATA SE MUESTRA LA SECUENCIA DE CARACTERES, EL CARÁCTER QUE ESTA SIENDO LEIDO APERECE RESALTADO, UN POCO MAS GRANDE Y EN NEGRITA, CADA VEZ QUE EL AUTOMATA CONSUME UN CARÁCTER ESTE SE PONE ROJO Y SE CAE, LO IMPORTANTE ES MOSTRAR COMO LAS TRANSICIONES VACIAS PERMITEN QUE EL AUTOMATA AVANZA SIN CONSUMIR NINGUN CARÁCTER)" */}
+
+- **Condición de aceptación:** A diferencia del AFD que evalúa si la cadena es aceptada o rechazada dependiendo del estado en el que termine, los AFND "exploran múltiples realidades": la condición de aceptación es que al menos un camino logre llegar a un estado final al terminarse de leer la cadena.
+
+<Demo
+  src="/classes/fundamentos-de-la-computacion/01-automatas-finitos-y-subconjuntos/afnd-multiples-caminos.html"
+  title="Animación de AFND explorando múltiples caminos con bolitas, explosión y aceptación"
+  height={245}
+/>
+
+{/* GENERADO: "(AÑADIR AQUÍ UNA ANIMACION QUE DEMUESTRE ESTA CUALIDAD DE LOS AFND, TIENE QUE MOSTRARSE EL COMO EN CADA LECTURA SE CREAN NUEVAS \"POSIBILIDADES\" Y COMO ALGUNAS \"MUEREN\" AL NO TENER SALIDA O COMO MOVERSE DE LUGAR, ESTO SE DEBE REPRESENTAR CON UNA EXPLOSION, EL EJEMPLO DEBE MOSTRAR UN AFND SIMPLE Y CUALQUIERA, DONDE SE VEA CLARAMENTE COMO AL PRINCIPIO NO HAY \"CAMINOS ACTIVOS\" Y COMO SE VAN CREANDO NUEVAS POSIBILIDADES Y EL COMO VAN \"EXPLOTANDO\" ALGUNAS, AL LLEGAR A UN ESTADO FINAL, ESE \"CAMINO\" DEBE MOSTRARSE CELEBRANDO, PUEDES UTILIZAR ALGUN TIPO DE \"PERSONAJE\" PARA REPRESENTAR CADA CAMINO, POR EJEMPLO UNA BOLITA)" */}
+
+### Ejercicio
+
+Queremos diseñar un AFD sobre el alfabeto $\Sigma = \{$`str::a`$,$ `str::b`$\}$ que acepte cadenas que **NO** contengan tres letras `str::"b"` seguidas, aplicando el tip de diseño.
+
+Para este ejercicio en específico, el autómata debe recordar cuántas `str::b` seguidas llevo leídas. Por ejemplo, leer una `str::"a"` reinicia la cuenta; si en algún momento se alcanzan a leer 3 `str::b` seguidas, el autómata cae en un estado muerto del cual no puede salir.
+
+<Demo
+  src="/classes/fundamentos-de-la-computacion/01-automatas-finitos-y-subconjuntos/afd-sin-tres-b.html"
+  title="AFD resultante que acepta cadenas sin tres letras b seguidas"
+  height={235}
+/>
+
+{/* GENERADO: "(AÑADIR AQUÍ EL RESULTADO DE COMO QUEDARIA EL AUTOMATA FINITO)" */}
+
+## Tabla de transiciones
+
+Utilizada comúnmente para convertir un AFND en un AFD. En esta representación las filas son los estados, y las columnas son los símbolos del alfabeto. El estado inicial se marca obligatoriamente con una flecha `>` a la izquierda de su nombre en la fila, y los estados finales se marcan con un asterisco `*` igualmente a la izquierda.
+
+Representación de un AFD y su tabla de transiciones:
+
+<Demo
+  src="/classes/fundamentos-de-la-computacion/01-automatas-finitos-y-subconjuntos/afd-simple-ejemplo.html"
+  title="AFD simple de dos estados para acompañar la tabla de transiciones"
+  height={205}
+/>
+
+| Estado | `str::a` | `str::b` |
+| :--- | :---: | :---: |
+| `> q0` | $q_1$ | $q_0$ |
+| `* q1` | $q_1$ | $q_0$ |
+
+{/* GENERADO: "(AÑADIR AQUÍ UN AFD SIMPLE, Y SU TABLA DE TRANSICIONES (COMO ENTIDADES SEPARADAS, NO EN EL MISMO BLOQUE)" */}
+
+## Recorrido de un autómata
+
+Cuando se nos pide simular o hacer una **"traza"**, se debe usar el lenguaje de las configuraciones.
+
+- Se escribe como un par ordenado $(q, w)$ donde $q$ es el estado actual y $w$ es lo que falta por leer de la cadena; por ejemplo, $(q_0, \text{abba})$ significa: "Estamos en $q_0$ y aún falta leer `str::a`, `str::b`, `str::b` y `str::a`".
+- Para demostrar un paso de cómputo se utiliza el símbolo $\vdash_M$. Por ejemplo, $(q_0, \text{abba}) \vdash_M (q_1, \text{bba})$: aquí estamos diciendo que estábamos en $q_0$, leímos `str::a` de `str::abba` y pasamos a $q_1$, quedándonos con `str::bba` por leer. Además podemos añadir la **estrella de Kleene** para indicar la "clausura reflexiva-transitiva", la cual sirve para resumir que de un inicio se llegó a un final sin escribir todo; por ejemplo: $(s, w) \vdash_M^* (q, \varepsilon)$.
+
+### Secuencia de estados
+
+Cuando se nos pide mostrar la **"secuencia de estados"**, se simplifica usando flechas normales: $q_0 \to q_1 \to q_2$.
+
+## Notaciones para transformación de AFND a AFD
+
+### La clausura-$\varepsilon$ (Escrita como $E(q)$)
+
+Representa el conjunto formado por el estado $q$ original, más todos los estados a los que puede llegar viajando únicamente a través de flechas $\varepsilon$ (épsilon).
+
+Se escribe de la forma: $E(q_0) = \{q_0, q_1\}$ o de forma formal:
+
+$$
+E(q) = \{p \in K : (q, \varepsilon) \vdash_M^* (p, \varepsilon)\}
+$$
+
+De forma simplificada se leería: estando parado en el estado $q_0$, puedo llegar a $q_0$ y a $q_1$ sin leer ninguna letra del *string*.
+
+### Transformación de un AFND con transiciones $\varepsilon$ a un AFD mediante método de subconjuntos
+
+Los AFND son muy buenos para diseñar porque nos permiten "adivinar" caminos y saltar gratis usando $\varepsilon$, pero en la práctica los computadores necesitan reglas estrictas sin ambigüedades (un AFD).
+
+Para solucionar esto, la idea clave es *"ver el AFND como si ocupara, en cada momento, no un solo estado sino un conjunto de estados"*.
+
+Antes de leer cualquier letra, un AFND puede moverse como un fantasma por todas las flechas $\varepsilon$. Por lo tanto, "estar en el estado $q$" realmente significa estar en $q$ y en todos los estados a los que puedas llegar desde ahí. Es por esto que el nuevo estado inicial $s'$ es igual a la clausura-$\varepsilon$ del estado inicial original: $s' = E(s)$.
+
+Ahora, para poder armar la tabla con las nuevas transiciones, deberemos seguir pasos específicos que cambian un poco el cómo funciona la transición de AFND sin $\varepsilon$ a un AFD:
+
+1. **Leer:** Desde todos los estados que tienes en tu llave actual, miras hacia dónde te lleva la letra `str::"a"` en el dibujo original.
+2. **Cerrar:** A todos esos estados de destino que encontraste, les calculas su Clausura-$\varepsilon$ (hasta dónde puedo llegar leyendo solo `str::"a"`).
+
+Para los estados finales tendrás que revisar todos los conjuntos que creaste. Si un conjunto contiene al menos un estado que era final en el AFND, entonces todo ese conjunto se convierte en un estado final del nuevo AFD.
+
+Resolvamos el siguiente ejercicio:
+
+<Figure
+  src="/classes/fundamentos-de-la-computacion/01-automatas-finitos-y-subconjuntos/afnd-epsilon-ejercicio.png"
+  alt="AFND con transiciones épsilon entre los estados q0, q1, q2 y estado final q3"
+  side="full"
+/>
+
+Se nos pide calcular la Clausura-$\varepsilon$ ($E(q)$) para cada uno de los cuatro estados ($q_0, q_1, q_2, q_3$).
+
+Antes de empezar a hacer la tabla "leamos" sus transiciones:
+
+- De $q_0$ sale una flecha $\varepsilon$ hacia $q_1$.
+- De $q_1$ sale una flecha `str::'b'` hacia $q_2$.
+- De $q_2$ sale una flecha $\varepsilon$ hacia $q_3$, y también sale una flecha `str::'a'` (probablemente devolviéndose a $q_1$ o como bucle).
+- $q_3$ es el estado final y no tiene flechas de salida.
+
+Recordemos la regla de oro: la clausura-$\varepsilon$ de un estado siempre lo incluye a sí mismo (porque puedes llegar a ese estado dando "cero pasos"), además de cualquier otro estado al que puedas llegar siguiendo exclusivamente las flechas $\varepsilon$.
+
+| Estado ($q$) | Análisis | Resultado Formal: $E(q)$ |
+| :--- | :--- | :--- |
+| $q_0$ | Empezamos en $q_0$. Desde aquí, hay una flecha directa con $\varepsilon$ que te permite saltar a $q_1$. Desde $q_1$ no hay forma de seguir saltando "gratis". | $E(q_0) = \{q_0, q_1\}$ |
+| $q_1$ | Empezamos en $q_1$. La única flecha que sale de aquí nos exige leer la letra `str::"b"`. Como no hay flechas $\varepsilon$ de salida, nos quedamos ahí mismo. | $E(q_1) = \{q_1\}$ |
+| $q_2$ | Empezamos en $q_2$. Tenemos una flecha que nos obliga a leer `str::"a"`, pero también tenemos una flecha $\varepsilon$ que nos permite avanzar "gratis". | $E(q_2) = \{q_2, q_3\}$ |
+| $q_3$ | Empezamos en $q_3$. Al ser el último estado, no sale ninguna flecha desde él. No hay forma de moverse. | $E(q_3) = \{q_3\}$ |
+
+Ahora nos piden construir el AFD equivalente por el método de subconjuntos. Para esto tenemos que recordar la regla: **Saltar con la letra -> Expandir con $\varepsilon$**.
+
+Primero tenemos que definir nuestro nuevo estado inicial. La regla nos dice que nuestro nuevo estado inicial será la clausura-$\varepsilon$ del estado inicial original. Como nuestro inicio es $q_0$, nuestro nuevo estado inicial será $\{q_0, q_1\}$. Ahora aplicaremos la tabla típica para transformar AFND a AFD, pero aplicando la regla de Saltar con la letra -> Expandir con $\varepsilon$.
+
+| Estado actual | Leyendo `str::"a"` | Leyendo `str::"b"` | Análisis |
+| :--- | :--- | :--- | :--- |
+| `> {q0,q1}` | $q_0 \to \{q_0, q_1\}$ | $q_2 \to \{q_2, q_3\}$ | Desde $q_0$ podemos llegar a $q_0$ con `str::a`, y a nada con `str::b`. Desde $q_1$ podemos llegar a $q_2$ con `str::b` y nada con `str::a`. Con estos resultados aplicamos la clausura-$\varepsilon$ para $q_0$ y $q_2$. |
+| `*{q2,q3}` | $q_1 \to \{q_1\}$ | $\emptyset$ | Desde $q_2$ solo podemos volver a $q_1$ con `str::"a"`, `str::b` no puede hacer nada. Desde $q_3$ ningún carácter puede avanzar. Aplicamos clausura-$\varepsilon$ a $q_1$. |
+| `{q1}` | $\emptyset$ | $q_2 \to \{q_2, q_3\}$ | Desde $q_1$ `str::"a"` no puede hacer nada, `str::"b"` solo puede avanzar a $q_2$. Aplicamos clausura-$\varepsilon$ a $q_2$. |
+| $\emptyset$ | $\emptyset$ | $\emptyset$ | No pudimos encontrar ningún conjunto nuevo, por lo que la tabla termina. |
+
+Como podemos ver, la idea es simplemente seguir la regla "Saltar con la letra -> expandir con $\varepsilon$". Aplicamos la lógica normal de "ver" a dónde podemos llegar leyendo `str::a` o `str::b`. Una vez tenemos el conjunto de estados al que podemos llegar leyendo `str::a` o `str::b`, solo le aplicamos la clausura-$\varepsilon$. Imaginemos el caso donde desde $\{q_0, q_1\}$ leyendo `str::a`, podríamos llegar al conjunto $\{q_0, q_1\}$ (no clausura, solo conjunto); al aplicar clausura tendríamos que hacer la unión entre ambos estados, es decir: clausura-$\varepsilon$ de $q_0 \cup$ clausura-$\varepsilon$ de $q_1$. Lo que quedaría como $\{q_0, q_1\} \cup \{q_1\} = \{q_0, q_1\}$.
+
+Como dijimos anteriormente, todos los estados que contengan al menos UN estado final se considerarán finales en nuestro AFD resultante; en este caso el AFND original tenía a $q_3$ como estado final. En nuestra tabla, $\{q_2, q_3\}$ es el único estado que contiene a $q_3$, por lo que es nuestro único estado final.
+
+<Demo
+  src="/classes/fundamentos-de-la-computacion/01-automatas-finitos-y-subconjuntos/afd-resultante-subconjuntos.html"
+  title="AFD resultante del método de subconjuntos con rectángulos de bordes suavizados"
+  height={255}
+/>
+
+{/* GENERADO: "(AÑADIR AQUÍ EL AFD RESULTANTE DEL EJERCICIO, UTILIZANDO RECTANGULOS CON BORDES SUAVIZADOS EN VEZ DE CIRCULOS, PERO RESPETANDO TODAS LAS OTRAS REGLAS)" */}

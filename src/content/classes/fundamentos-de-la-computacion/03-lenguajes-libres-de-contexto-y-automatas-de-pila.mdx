@@ -1,0 +1,95 @@
+---
+title: "Lenguajes Libres de Contexto y Autómatas de Pila"
+order: 3
+summary: "Gramáticas Libres de Contexto (GLC) con terminales, no terminales y producciones, y Autómatas de Pila (AP) con su estructura LIFO, transiciones Read, Pop / Push, fases de agregación y cobro, y trazas."
+tags: ["glc", "lenguajes-libres-de-contexto", "automata-de-pila", "pila", "stack", "trazas"]
+minutes: 13
+---
+
+Con el lema del bombeo demostramos que los AFD y AFND no tienen memoria a largo plazo, es decir, no pueden recordar cuántas `str::"a"` leyeron para luego exigir la misma cantidad de `str::"b"`.
+
+Para solucionar esto nacen los **Lenguajes Libres de Contexto**.
+
+## Gramáticas libres de contexto (GLC)
+
+Podemos pensar en un AFND como un "guardia de seguridad" el cual revisa si una palabra entra o no. Una **gramática**, en cambio, es una fábrica, es decir, genera palabras desde cero usando reglas de reemplazo. Esta tiene 3 piezas clave:
+
+1. **No Terminales (Variables):** Se escriben siempre con Mayúsculas ($S, A, B$). Son como "comodines" o cajas que aún puedes seguir reemplazando. El jefe de todos es siempre la letra $S$ (*Start*).
+2. **Terminales:** Se escriben con minúsculas ($a, b, c$). Son las letras reales de tu palabra final. Una vez que aparece un terminal, se queda ahí para siempre; no se puede reemplazar.
+3. **Producciones (Reglas):** Son las instrucciones de cómo reemplazar las mayúsculas.
+
+Por ejemplo, si queremos crear el lenguaje $a^n b^n$, es decir, la misma cantidad de letras `str::a` que de letras `str::b`, la gramática necesita solo dos reglas:
+
+1. **Regla 1:** $S \to aSb$ *(Esta regla genera una `str::'a'` a la izquierda, una `str::'b'` a la derecha, y deja una `str::'S'` en el centro para seguir repitiendo el proceso).*
+2. **Regla 2:** $S \to \varepsilon$ *(Esta regla destruye la `str::'S'` del medio cuando ya terminaste de generar letras).*
+
+Para armar un *string* `str::"aabb"` sería:
+
+$$
+S \Rightarrow aSb \Rightarrow aaSbb \Rightarrow aa\varepsilon bb \Rightarrow aabb
+$$
+
+## Autómata de Pila (AP)
+
+Un **autómata de pila** es básicamente un AFND pero con una pila o *stack* metido a la fuerza. Este *stack* es el cual representa una memoria infinita.
+
+Como ya deberías saber, un *stack* es una estructura de datos que funciona en base a un sistema **LIFO** (*Last In First Out*), donde el último elemento que entra es el primero en salir. Como el *stack* solo puede el último elemento que entró, {/* REVISAR: posible palabra faltante, propuesta: "Como el stack solo puede ver el último elemento que entró" */} es decir, no podemos ver qué hay dentro, tenemos que idear una forma de que el autómata sepa cuándo llegó al fondo. Hay varias formas de hacerlo, pero mi método preferido (yo que estoy escribiendo esto) es el de empezar el *stack* con un símbolo especial; por convencion se llama `const::Z0`.
+
+En los AFND nuestras flechas solo decían *"leo la letra `str::a`"*. En los autómatas de Pila, como ahora tenemos un *stack*, cada vez que nos movemos por una de estas flechas tenemos que coordinar 3 cosas. La etiqueta que llevarán las flechas es **Read, Pop / Push**, es decir, lo que leo (puede ser una `str::a`, una `str::b`, un $\varepsilon$, etc.), lo que saco (qué símbolo exijo que esté en el tope de la pila para sacarlo) / lo que *pusheo* (qué símbolo nuevo estamos metiendo a la pila).
+
+Por ejemplo, si en un dibujo una flecha dice `a, Z0 / AZ0`, el autómata está diciendo: *"Si leo una letra `str::"a"` y además veo que el tope de la pila tiene `const::Z0`, entonces saco ese `const::Z0` y meto un `AZ0` (una `const::A` —no confundir con `str::"a"`— seguida de un `const::Z0`)"*.
+
+En ejercicios reales seguiremos usando la lógica de los estados que utilizábamos en AFD y AFND, con la diferencia de que ahora los estados estarán ligados a lo que leo y a lo que tengo en la pila (en casos deterministas; en casos no deterministas podemos seguir abusando de $\varepsilon$ para hacer saltos gratis). Otra cosa importante a tener en cuenta (en este método que uso yo) es que siempre que queramos leer la pila tendremos que sacar lo que tenga; esto es por una limitación de estas máquinas, las cuales son incapaces de leer lo que hay en el tope de la pila sin sacarlo, por ende si queremos leer una `const::A` al tope de la pila, y luego hacer algo con ella, tendremos que sacarla y regresarla (si acaso nos importa mantenerla; si quieres sacarla no hay necesidad de devolverla). Por ejemplo, si quieres que cuando leas una letra `str::a` pongas una letra `const::A` en la pila solo cuando el tope de la pila tenga una `const::A`, tendrás que sacar esa `const::A` y meter dos, es decir: `str::a` (leo una letra `str::a`), `const::A` (si saco una `const::A` de la pila, este es el paso en el que revisamos qué tenemos en el tope) / `const::A` `const::A` (meto la `const::A` que saqué para revisar el tope de la pila, y además meto la `const::A` que me interesaba).
+
+Para poder resolver estos ejercicios sirve diferenciar las fases de lectura: siempre vamos a tener una **fase de agregación** (una fase donde leemos y metemos cosas a la pila) y una **fase de cobro** (una fase donde leemos y sacamos cosas de la pila).
+
+### Ejercicio resuelto
+
+Por ejemplo, resolvamos el siguiente ejercicio:
+
+Nos dan el lenguaje $L = \{a^n b^n : n \ge 0\}$, es decir, misma cantidad de `str::a` y `str::b`, donde $n$ puede ser 0. Aquí tendremos que pensar en la fase de agregación y la de cobro. Para que el autómata pueda "saber" que hubo la misma cantidad de letras `str::a` que de letras `str::b`, usaremos las letras `str::a` como nuestra fase de agregación, es decir, leo una `str::a` y meto un símbolo a la pila. Las letras `str::b` serán nuestra fase de cobro: por cada letra `str::b` saco un símbolo de la pila. Esto nos asegura que el autómata solo aceptará el *string* si acaso al terminar de leer las `str::a` y las `str::b` la pila está vacía. Ahora hagamos el autómata.
+
+- Tendremos 3 estados: $q_0$, $q_1$ y $q_2$.
+- El alfabeto de entrada es `str::a`, `str::b`.
+- El alfabeto de la pila (los símbolos que acepta nuestra pila) serán `const::A` y `const::Z0`.
+- La pila empieza con `const::Z0`.
+- El estado de aceptación es $q_2$.
+
+**Estado $q_0$, será nuestro estado de agregación:**
+
+- `q0: a, Z0 / A Z0`: Estando en $q_0$, si leo una `str::"a"` y la pila tiene `const::Z0`, entonces devuelvo el `const::Z0` y agrego una `const::A`.
+- `q0: a, A / A A`: Estando en $q_0$, si leo una `str::"a"` y la pila tiene `const::A`, entonces devuelvo la `const::A` que saqué y agrego otra `const::A`.
+
+Aquí podemos hacer dos cosas: si se nos permite hacer un autómata no determinístico podríamos hacer saltos gratis, por ejemplo:
+
+- `q0 -> q1: e, A / A`: No leo nada; si hay una `const::A` la devuelvo y paso al estado $q_1$.
+
+Si no estuviéramos obligados a hacer un autómata determinista tendríamos que gastar caracteres, {/* REVISAR: posible error, propuesta: "Si estuviéramos obligados a hacer un autómata determinista" */}, por ejemplo:
+
+- `q0 -> q1: b, A / e`: Leo una `str::b`, si hay una `const::A` la saco y no la devuelvo (fase de cobro), paso a $q_1$.
+
+De cualquier forma $q_1$ será nuestra fase de cobro; por cada `str::b` que leamos vamos a sacar una `const::A` de la pila:
+
+- `q1: b, A / e`: Si estoy en $q_1$, leo una `str::b` y la pila tiene una `const::A`, entonces la saco y no la devuelvo.
+
+Para nuestro estado final aplicaremos la siguiente lógica: *"Si estoy en $q_1$, el string terminó y además la pila está vacía, pasamos a $q_2$"*:
+
+- `q1 -> q2: e, Z0 / Z0`: Si no leo nada y la pila tiene solo `const::Z0`, entonces devuelvo mi `const::Z0` y paso a $q_2$. No es necesario al 100% devolver el `const::Z0` si acaso sabes que ya terminaste. Pero hay que tenerlo en cuenta: si acaso decides devolverlo, cuando hagas una traza no puedes terminar con un *stack* vacío.
+
+### Traza de un Autómata de Pila
+
+Ahora veamos cómo hacer una traza: usaremos el autómata que acabamos de crear para leer el *string* `str::"aabb"`. Primero que nada podemos ver que el *string* pertenece al lenguaje, por lo que nuestro autómata debería aceptarlo.
+
+Para hacer trazas usaremos la siguiente estructura: `(estado actual, string restante, pila)`. Veámoslo con el ejemplo.
+
+Vamos a leer `str::aabb`:
+
+- `(q0, aabb, Z0)`: primer paso, aún no empezamos a leer.
+- `(q0, abb, A Z0)`: estamos en $q_0$, leímos una `str::"a"` y *pusheamos* una `const::A`.
+- `(q0, bb, A A Z0)`: estamos en $q_0$, leímos otra `str::"a"` y *pusheamos* otra `const::A`.
+
+Como se mencionó anteriormente, el siguiente paso cambiará dependiendo de si construimos un autómata determinista o no; para el ejemplo usaremos un determinista:
+
+- `(q1, b, A Z0)`: pasamos a $q_1$, leímos una `str::"b"` y sacamos una `const::A`.
+- `(q1, e, Z0)`: estamos en $q_1$, leímos una `str::"b"` y sacamos una `const::A`.
+- `(q2, e, Z0)`: estábamos en $q_1$, leímos un $\varepsilon$ y la pila tenía al `const::Z0`, por ende pasamos a $q_2$ y terminamos.

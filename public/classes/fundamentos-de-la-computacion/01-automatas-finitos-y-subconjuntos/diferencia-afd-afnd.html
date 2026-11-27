@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root { --text: #e6edf3; --muted: #8b949e; --accent: #818cf8; --surface-2: #1f242c; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; background: transparent;
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  svg { width: 100%; max-width: 720px; height: 220px; display: block; }
+  .panel { fill: var(--surface-2); stroke: var(--muted); stroke-width: 1.4; opacity: 0.45; rx: 12; }
+  .state { fill: var(--surface-2); stroke: var(--muted); stroke-width: 2; }
+  .state-rect { fill: var(--surface-2); stroke: var(--accent); stroke-width: 2; rx: 10; }
+  .arrow { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+  .arrow-ok { fill: none; stroke: var(--accent); stroke-width: 2; }
+  .title { fill: var(--text); font-size: 13px; font-weight: 700; text-anchor: middle; }
+  .lbl { fill: var(--text); font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; }
+  .sym { fill: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 700; text-anchor: middle; }
+  .sub { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 720 220" aria-label="Comparación entre AFND permitiendo dos flechas con la letra a y AFD agrupando ambos destinos en un único estado">
+  <defs>
+    <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--muted)" />
+    </marker>
+    <marker id="ah-ok" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--accent)" />
+    </marker>
+  </defs>
+
+  <!-- Panel Izquierdo: AFND -->
+  <rect class="panel" x="15" y="10" width="330" height="200" />
+  <text class="title" x="180" y="32">AFND (Múltiples opciones con "a")</text>
+
+  <line class="arrow" x1="34" y1="115" x2="66" y2="115" marker-end="url(#ah)" />
+  <path class="arrow" d="M 118 102 L 222 68" marker-end="url(#ah)" />
+  <text class="sym" x="166" y="74">a</text>
+  <path class="arrow" d="M 118 128 L 222 162" marker-end="url(#ah)" />
+  <text class="sym" x="166" y="158">a</text>
+
+  <circle class="state" cx="95" cy="115" r="24" />
+  <text class="lbl" x="95" y="116">q<tspan dy="3" font-size="10">0</tspan></text>
+
+  <circle class="state" cx="250" cy="65" r="24" />
+  <text class="lbl" x="250" y="66">q<tspan dy="3" font-size="10">1</tspan></text>
+
+  <circle class="state" cx="250" cy="165" r="24" />
+  <text class="lbl" x="250" y="166">q<tspan dy="3" font-size="10">2</tspan></text>
+  <text class="sub" x="180" y="198">Dos caminos distintos para la misma letra</text>
+
+  <!-- Panel Derecho: AFD -->
+  <rect class="panel" x="375" y="10" width="330" height="200" />
+  <text class="title" x="540" y="32">AFD (Un solo destino posible para "a")</text>
+
+  <line class="arrow" x1="394" y1="115" x2="426" y2="115" marker-end="url(#ah)" />
+  <path class="arrow-ok" d="M 479 115 L 558 115" marker-end="url(#ah-ok)" />
+  <text class="sym" x="518" y="102">a</text>
+
+  <circle class="state" cx="455" cy="115" r="24" />
+  <text class="lbl" x="455" y="116">q<tspan dy="3" font-size="10">0</tspan></text>
+
+  <rect class="state-rect" x="565" y="88" width="110" height="54" />
+  <text class="lbl" x="620" y="116">{q<tspan dy="3" font-size="10">1</tspan><tspan dy="-3">, q</tspan><tspan dy="3" font-size="10">2</tspan><tspan dy="-3">}</tspan></text>
+  <text class="sub" x="540" y="198">Se unen los destinos en un único estado</text>
+</svg>
+<script>
+  const v = n => { try { return getComputedStyle(parent.document.documentElement).getPropertyValue(n).trim(); } catch { return ""; } };
+  function sync() {
+    ['--text', '--muted', '--accent', '--surface-2'].forEach(k => {
+      const val = v(k);
+      if (val) document.documentElement.style.setProperty(k, val);
+    });
+  }
+  sync();
+  try { new MutationObserver(sync).observe(parent.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] }); } catch {}
+</script>
+</body>
+</html>

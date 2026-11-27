@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root { --text: #e6edf3; --muted: #8b949e; --accent: #818cf8; --surface-2: #1f242c; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; background: transparent;
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  svg { width: 100%; max-width: 680px; height: 220px; display: block; }
+  .state { fill: var(--surface-2); stroke: var(--muted); stroke-width: 2; }
+  .state-inner { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+  .arrow { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+  .lbl { fill: var(--text); font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; }
+  .sym { fill: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 700; text-anchor: middle; }
+  .sub { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 680 220" aria-label="AFD simple mostrando estado inicial con flecha entrante, estados con subíndices, estado final con doble círculo y una flecha por símbolo">
+  <defs>
+    <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--muted)" />
+    </marker>
+  </defs>
+
+  <!-- Flecha de inicio desde afuera -->
+  <text class="sub" x="64" y="102">Inicio</text>
+  <line class="arrow" x1="46" y1="115" x2="108" y2="115" marker-end="url(#ah)" />
+
+  <!-- Transiciones desde q0 -->
+  <path class="arrow" d="M 140 85 C 122 36, 168 36, 150 85" marker-end="url(#ah)" />
+  <text class="sym" x="145" y="42">b</text>
+  <path class="arrow" d="M 176 115 L 284 115" marker-end="url(#ah)" />
+  <text class="sym" x="230" y="103">a</text>
+
+  <!-- Transiciones desde q1 -->
+  <path class="arrow" d="M 320 85 C 302 36, 348 36, 330 85" marker-end="url(#ah)" />
+  <text class="sym" x="325" y="42">a</text>
+  <path class="arrow" d="M 356 115 L 464 115" marker-end="url(#ah)" />
+  <text class="sym" x="410" y="103">b</text>
+
+  <!-- Transiciones desde q2 (final) -->
+  <path class="arrow" d="M 500 85 C 482 36, 528 36, 510 85" marker-end="url(#ah)" />
+  <text class="sym" x="505" y="42">b</text>
+  <path class="arrow" d="M 480 138 C 380 198, 260 198, 168 138" marker-end="url(#ah)" />
+  <text class="sym" x="325" y="196">a</text>
+
+  <!-- Estados -->
+  <circle class="state" cx="145" cy="115" r="30" />
+  <text class="lbl" x="145" y="116">q<tspan dy="4" font-size="11">0</tspan></text>
+
+  <circle class="state" cx="325" cy="115" r="30" />
+  <text class="lbl" x="325" y="116">q<tspan dy="4" font-size="11">1</tspan></text>
+
+  <circle class="state" cx="505" cy="115" r="30" />
+  <circle class="state-inner" cx="505" cy="115" r="24" />
+  <text class="lbl" x="505" y="116">q<tspan dy="4" font-size="11">2</tspan></text>
+</svg>
+<script>
+  const v = n => { try { return getComputedStyle(parent.document.documentElement).getPropertyValue(n).trim(); } catch { return ""; } };
+  function sync() {
+    ['--text', '--muted', '--accent', '--surface-2'].forEach(k => {
+      const val = v(k);
+      if (val) document.documentElement.style.setProperty(k, val);
+    });
+  }
+  sync();
+  try { new MutationObserver(sync).observe(parent.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] }); } catch {}
+</script>
+</body>
+</html>

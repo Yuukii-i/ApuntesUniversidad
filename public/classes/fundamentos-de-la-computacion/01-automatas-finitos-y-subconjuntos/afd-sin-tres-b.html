@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root { --text: #e6edf3; --muted: #8b949e; --accent: #818cf8; --surface-2: #1f242c; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; background: transparent;
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  svg { width: 100%; max-width: 720px; height: 225px; display: block; }
+  .state { fill: var(--surface-2); stroke: var(--muted); stroke-width: 2; }
+  .state-inner { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+  .arrow { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+  .lbl { fill: var(--text); font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; }
+  .sym { fill: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; font-weight: 700; text-anchor: middle; }
+  .sub { fill: var(--muted); font-size: 10.5px; text-anchor: middle; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 720 225" aria-label="AFD de 4 estados que rechaza cadenas con tres letras b seguidas">
+  <defs>
+    <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--muted)" />
+    </marker>
+  </defs>
+
+  <!-- Inicio -->
+  <text class="sub" x="34" y="106">Inicio</text>
+  <line class="arrow" x1="18" y1="118" x2="62" y2="118" marker-end="url(#ah)" />
+
+  <!-- Bucles -->
+  <path class="arrow" d="M 92 86 C 74 36, 122 36, 104 86" marker-end="url(#ah)" />
+  <text class="sym" x="98" y="42">a</text>
+
+  <path class="arrow" d="M 604 86 C 586 36, 634 36, 616 86" marker-end="url(#ah)" />
+  <text class="sym" x="610" y="42">a, b</text>
+
+  <!-- Avance con b -->
+  <path class="arrow" d="M 128 118 L 234 118" marker-end="url(#ah)" />
+  <text class="sym" x="181" y="106">b</text>
+
+  <path class="arrow" d="M 298 118 L 404 118" marker-end="url(#ah)" />
+  <text class="sym" x="351" y="106">b</text>
+
+  <path class="arrow" d="M 468 118 L 574 118" marker-end="url(#ah)" />
+  <text class="sym" x="521" y="106">b</text>
+
+  <!-- Reinicio con a hacia q0 -->
+  <path class="arrow" d="M 248 142 C 200 175, 162 175, 114 142" marker-end="url(#ah)" />
+  <text class="sym" x="181" y="176">a</text>
+
+  <path class="arrow" d="M 420 144 C 330 205, 200 205, 104 146" marker-end="url(#ah)" />
+  <text class="sym" x="262" y="202">a</text>
+
+  <!-- Estados -->
+  <circle class="state" cx="98" cy="118" r="30" />
+  <circle class="state-inner" cx="98" cy="118" r="24" />
+  <text class="lbl" x="98" y="119">q<tspan dy="3" font-size="11">0</tspan></text>
+  <text class="sub" x="98" y="162">0 "b"</text>
+
+  <circle class="state" cx="268" cy="118" r="30" />
+  <circle class="state-inner" cx="268" cy="118" r="24" />
+  <text class="lbl" x="268" y="119">q<tspan dy="3" font-size="11">1</tspan></text>
+  <text class="sub" x="268" y="162">1 "b"</text>
+
+  <circle class="state" cx="438" cy="118" r="30" />
+  <circle class="state-inner" cx="438" cy="118" r="24" />
+  <text class="lbl" x="438" y="119">q<tspan dy="3" font-size="11">2</tspan></text>
+  <text class="sub" x="438" y="162">2 "b"</text>
+
+  <circle class="state" cx="610" cy="118" r="30" />
+  <text class="lbl" x="610" y="119">q<tspan dy="3" font-size="11">3</tspan></text>
+  <text class="sub" x="610" y="162">Muerto (3 "b")</text>
+</svg>
+<script>
+  const v = n => { try { return getComputedStyle(parent.document.documentElement).getPropertyValue(n).trim(); } catch { return ""; } };
+  function sync() {
+    ['--text', '--muted', '--accent', '--surface-2'].forEach(k => {
+      const val = v(k);
+      if (val) document.documentElement.style.setProperty(k, val);
+    });
+  }
+  sync();
+  try { new MutationObserver(sync).observe(parent.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] }); } catch {}
+</script>
+</body>
+</html>

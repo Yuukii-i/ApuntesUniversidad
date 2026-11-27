@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root { --text: #e6edf3; --muted: #8b949e; --accent: #818cf8; --surface-2: #1f242c; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; background: transparent;
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  svg { width: 100%; max-width: 720px; height: 245px; display: block; }
+  .state { fill: var(--surface-2); stroke: var(--muted); stroke-width: 2; rx: 14; }
+  .state-inner { fill: none; stroke: var(--muted); stroke-width: 1.6; rx: 10; }
+  .arrow { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+  .lbl { fill: var(--text); font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; }
+  .sym { fill: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 700; text-anchor: middle; }
+  .sub { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 720 245" aria-label="AFD resultante del método de subconjuntos dibujado con rectángulos de bordes suavizados">
+  <defs>
+    <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--muted)" />
+    </marker>
+  </defs>
+
+  <!-- Inicio hacia {q0, q1} -->
+  <text class="sub" x="34" y="106">Inicio</text>
+  <line class="arrow" x1="16" y1="118" x2="66" y2="118" marker-end="url(#ah)" />
+
+  <!-- Bucle a en {q0, q1} -->
+  <path class="arrow" d="M 105 90 C 87 38, 153 38, 135 90" marker-end="url(#ah)" />
+  <text class="sym" x="120" y="44">a</text>
+
+  <!-- {q0, q1} --b--> {q2, q3} -->
+  <path class="arrow" d="M 174 118 L 288 118" marker-end="url(#ah)" />
+  <text class="sym" x="231" y="105">b</text>
+
+  <!-- {q2, q3} --a--> {q1} -->
+  <path class="arrow" d="M 382 94 C 425 58, 465 58, 512 88" marker-end="url(#ah)" />
+  <text class="sym" x="450" y="54">a</text>
+
+  <!-- {q1} --b--> {q2, q3} -->
+  <path class="arrow" d="M 510 120 C 468 140, 432 140, 398 130" marker-end="url(#ah)" />
+  <text class="sym" x="454" y="148">b</text>
+
+  <!-- {q2, q3} --b--> ∅ -->
+  <path class="arrow" d="M 358 146 C 400 198, 460 202, 520 198" marker-end="url(#ah)" />
+  <text class="sym" x="435" y="192">b</text>
+
+  <!-- {q1} --a--> ∅ -->
+  <path class="arrow" d="M 562 128 L 562 162" marker-end="url(#ah)" />
+  <text class="sym" x="576" y="148">a</text>
+
+  <!-- Bucle a, b en ∅ -->
+  <path class="arrow" d="M 604 185 C 654 166, 654 220, 604 203" marker-end="url(#ah)" />
+  <text class="sym" x="658" y="196">a, b</text>
+
+  <!-- Estado {q0, q1} -->
+  <rect class="state" x="72" y="90" width="98" height="56" />
+  <text class="lbl" x="121" y="118">{q<tspan dy="3" font-size="10">0</tspan><tspan dy="-3">, q</tspan><tspan dy="3" font-size="10">1</tspan><tspan dy="-3">}</tspan></text>
+
+  <!-- Estado {q2, q3} (Final: doble rectángulo suavizado) -->
+  <rect class="state" x="294" y="90" width="98" height="56" />
+  <rect class="state-inner" x="300" y="96" width="86" height="44" />
+  <text class="lbl" x="343" y="118">{q<tspan dy="3" font-size="10">2</tspan><tspan dy="-3">, q</tspan><tspan dy="3" font-size="10">3</tspan><tspan dy="-3">}</tspan></text>
+
+  <!-- Estado {q1} -->
+  <rect class="state" x="518" y="74" width="84" height="52" />
+  <text class="lbl" x="560" y="100">{q<tspan dy="3" font-size="10">1</tspan><tspan dy="-3">}</tspan></text>
+
+  <!-- Estado ∅ -->
+  <rect class="state" x="524" y="168" width="76" height="50" />
+  <text class="lbl" x="562" y="194">∅</text>
+</svg>
+<script>
+  const v = n => { try { return getComputedStyle(parent.document.documentElement).getPropertyValue(n).trim(); } catch { return ""; } };
+  function sync() {
+    ['--text', '--muted', '--accent', '--surface-2'].forEach(k => {
+      const val = v(k);
+      if (val) document.documentElement.style.setProperty(k, val);
+    });
+  }
+  sync();
+  try { new MutationObserver(sync).observe(parent.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] }); } catch {}
+</script>
+</body>
+</html>

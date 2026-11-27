@@ -1,0 +1,82 @@
+---
+title: "Lema del Bombeo"
+order: 2
+summary: "Prueba por contradicción basada en el Principio de Palomar para demostrar que un lenguaje no es regular, incluyendo las condiciones de descomposición w = xyz y un ejercicio resuelto."
+tags: ["lema-del-bombeo", "lenguajes-regulares", "contradiccion", "descomposicion"]
+minutes: 14
+---
+
+Su propósito es actuar como una prueba por contradicción para demostrar que un lenguaje **NO** es regular. La lógica detrás del lema es el **Principio de Palomar**: si un autómata finito tiene una cantidad de estados de memoria y le haces leer una palabra más larga que esa memoria, inevitablemente tendrá que pasar por un mismo estado dos veces, creando un "bucle". Si el lenguaje es realmente regular, deberías poder repetir ese bucle infinitas veces sin salirte de las reglas del lenguaje. Dentro de sus elementos tenemos:
+
+- **La constante $p$:** Representa la cantidad teórica de estados del supuesto autómata finito.
+- **La división $w = xyz$:** Tomas una palabra $w$ que pertenece al lenguaje; el lema asegura que se puede dividir en tres partes: la cabeza ($x$), un centro que se repite ($y$), y una cola ($z$). Para que esta división sea válida se deben cumplir tres condiciones irrompibles:
+  - $y \neq \varepsilon$ (o $|y| > 0$): El centro no puede ser vacío. Tienes que bombear al menos una letra.
+  - $|xy| \le p$: El tramo que se bombea ($y$) y lo que está antes ($x$) deben ocurrir dentro de los primeros $p$ caracteres de la palabra. Esto garantiza que el bucle ocurre antes de que se acabe la memoria del autómata.
+  - $xy^i z \in L$ para todo $i \ge 0$: Si repites (bombeas) el centro cualquier cantidad de veces ($i$), o incluso si lo borras ($i = 0$), la palabra resultante tiene que seguir perteneciendo al lenguaje original.
+
+Para resolver los ejercicios utilizamos el **método de la contradicción**:
+
+1. Asumimos que el lenguaje es regular.
+2. Tomamos la palabra de prueba $w$ que nos dan y analizamos dónde cae exactamente el bloque $y$, usando la regla $|xy| \le p$.
+3. Seleccionamos un multiplicador (valor de $i$) estratégico para bombear la letra y crear una palabra nueva (ej. $xy^2 z$ o $xy^0 z$).
+4. Demostramos matemáticamente que esa palabra nueva rompe las reglas del lenguaje. Como rompimos la tercera condición del lema, el lenguaje no puede ser regular.
+
+## Explicación a detalle
+
+Como se mencionó anteriormente, nuestro paso 1 siempre es asumir que el lenguaje SÍ es regular. El segundo paso es elegir la palabra que usaremos para demostrar la contradicción; esta nos la pueden dar o la podemos hacer nosotros mismos, lo único importante es que la palabra $w$ debe pertenecer al lenguaje. Por ejemplo, si te dicen que el lenguaje es $a^n b^m \mid n < m$, es decir, cantidad $n$ de letras `str::a` seguidas de $m$ cantidad de letras `str::b` donde $n$ tiene que ser menor que $m$. La palabra que nos den o que nosotros creemos tendrá que respetar esa regla. Para esta palabra nueva utilizaremos la letra $p$; por ejemplo, para el lenguaje anterior podríamos hacer: $a^p b^{p+1}$; si nos fijamos, $p$ es obviamente menor que $p+1$, así que esa palabra pertenece al lenguaje.
+
+Una vez tenemos nuestra palabra $w$, y ya confirmamos que pertenece al lenguaje, tendremos que aplicar el bombeo. Para esto tenemos que entender que nuestra palabra $w$ se puede descomponer de la siguiente manera: $w = xyz$, es decir, un inicio, un medio y un final. Lo que a nosotros nos importa es el inicio y el final; la regla nos dice que ambos no pueden ser más grandes que $p$, o sea $|xy| \le p$, entonces ¿cómo elegimos nuestro principio y medio? Nos dicen que $|xy|$ tiene que ser menor o igual a $p$; `str::a` está elevada a $p$ y `str::b` a $p+1$. Para que $|xy|$ sea menor o igual a $p$ estamos obligados a tomar parte de $a^p$; técnicamente podríamos hacer que $xy$ fueran $a^p$ porque se seguiría cumpliendo la regla de ser menor o igual a $p$, pero esto nos traería problemas porque no estaríamos considerando toda la descomposición posible. Entonces lo que haremos es decir que una parte de la $p$ de $a^p$ serán $xy$, y que $z$ representará lo que sobre y el resto de la palabra. Veámoslo así:
+
+$$
+w = a^p b^{p+1}
+$$
+
+Decidimos que $xy$ será una parte de la $p$ de `str::a`, ya que ese es nuestro inicio y medio. Tenemos entonces que la palabra es "$p$ cantidad de letras `str::a`, seguidas de $p+1$ cantidad de letras `str::b`"; al aplicar la división quedamos con que $x$ será $j$, $y$ será $k$, y $z$ será lo que sobre más el resto de la palabra, es decir, $p - j - k$ ($p$ menos lo que ya usamos con $j$ y $k$) más el resto de la palabra, o sea $b^{p+1}$. Entonces ahora nuestra palabra es: "$j$ cantidad de letras `str::a`, seguidas de $k$ cantidad de letras `str::a` (con $k \ge 1$), seguidas de $p - j - k$ cantidad de letras `str::a`, seguidas de $p+1$ letras `str::b`".
+
+Ahora que ya tenemos clara la descomposición tendremos que elegir cuántas veces vamos a bombear, o sea nuestra letra $i$. Tenemos dos opciones, las cuales dependerán del ejercicio: podemos bombear 0 veces, es decir eliminar completamente nuestra $y$, o podemos expandir la palabra bombeando más de 1 vez, lo cual haría crecer la $y$. La decisión depende completamente del ejercicio: si nos dicen que la cantidad de letras `str::a` tiene que ser menor que la cantidad de letras `str::b`, querremos inflar $y$. Si nos dicen que tienen que haber más letras `str::a` que `str::b` tendremos que usar una $i = 0$ (esto es asumiendo que la $w$ utilice una cantidad de `str::a` y `str::b`, no aplica a todo caso).
+
+Veamos qué pasa en ambos casos: si decidimos que $i = 0$, vamos a desaparecer $y$, lo que nos haría pasar de $xyz$ a $xz$, o descompuesto: $j + k + p - j - k \to j + p - j - k \to p - k$. En caso contrario de que decidamos inflar la palabra con algo como $i = 2$ pasaremos de $xyz$ a $xyyz$ o $xy^2 z$, o de forma descompuesta: $j + 2k + p - j - k \to p + k$.
+
+En ambos casos lo que estaremos haciendo es tratar de salirnos del lenguaje. Para el ejemplo anterior de $a^p b^{p+1}$ tendríamos que usar $i = 2$, porque nos están diciendo que $n$ siempre tiene que ser menor que $m$; al inflar estamos tratando de romper esa regla. Al bombear quedaríamos con $a^{p+k} b^{p+1}$; habíamos dicho que $k$ tenía que ser mayor o igual a 1, por lo que acabamos de romper la regla y creamos un lenguaje donde $n$ es mayor o igual a $m$, lo cual demuestra que el lenguaje no es regular.
+
+## Ejercicio resuelto
+
+Resolvamos el mismo ejercicio pero con lo que nos piden:
+
+Sea $\Sigma = \{$`str::a`$,$ `str::b`$\}$ y considere el lenguaje:
+
+$$
+L = \{a^n b^m : n < m\}
+$$
+
+Se quiere demostrar que $L$ **no** es regular usando la palabra $w = a^p b^{p+1}$, donde $p$ es la constante del lema del bombeo.
+
+### Parte (a)
+
+**(6 puntos)** Verifique que $w \in L$ y $|w| \ge p$. Enuncie qué garantiza el lema del bombeo para $w$ (la descomposición $w = xyz$ y sus tres condiciones). Explique por qué $y$ está formada solo por letras `str::a` y tiene la forma $y = a^k$ con $1 \le k \le p$.
+
+Primero vamos a verificar que la palabra $w$ que nos dieron pertenezca al lenguaje, que el largo de esta palabra sea mayor o igual a $p$, la descomposición con reglas y además el porqué $y$ está formada de letras `str::a`.
+
+Primero vamos a probar que $w$ pertenece al lenguaje. Nos dicen que $a^n b^m$ con $n < m$, nos dan la palabra $w = a^p b^{p+1}$; inmediatamente podemos ver que $p < p+1$, así que $w$ pertenece al lenguaje $L$.
+
+Las garantías para el lema del bombeo y la división son:
+
+- $y \neq \varepsilon$, es decir, el centro $y$ no puede estar vacío.
+- $|xy| \le p$, el inicio y centro tienen que ser menores o iguales a $p$.
+- $xy^i z \in L$ para todo $i \ge 0$, es decir, bombear cualquier cantidad de veces mantiene la palabra dentro del lenguaje.
+
+Finalmente la explicación de por qué $y$ está formada solo de letras `str::a`: $xyz$ representan toda la palabra descompuesta; por regla $|xy|$ tiene que ser igual o menor a $p$. Tenemos la opción de que $xy$ sea exactamente la $p$ de `str::a`, pero eso no sería una descomposición completa. Por lo que $xy$ será solo una parte de la $p$, y la $z$ será todo lo que sobre de esa $p$, más el resto de la palabra. Al descomponer esta decisión quedamos con que $a^p$ será: $j(x) + k(y) + p - j - k$ ($z$, lo que sobró de la $p$ de `str::a`). Como las garantías para el lema del bombeo nos dicen que el centro jamás puede ser vacío, tenemos que la $y$, o sea $k$, tendrá que ser sí o sí mayor o igual a 1, por ende $1 \ge k \ge p$. {/* REVISAR: posible error de desigualdad, propuesta: "$1 \le k \le p$" */}
+
+### Parte (b)
+
+**(10 puntos)** Elija un valor de $i$ y llegue a una contradicción, considerando *toda* descomposición posible.
+
+Como dijimos en la explicación anterior, el valor de $i$ estará determinado por el ejercicio; en este caso nos dicen que $n < m$: nosotros queremos romper eso, por ende en vez de achicar $n$ ($i = 0$), vamos a inflarla ($i \ge 1$), por ende elegiremos un número como $2$. Por ende tenemos $i = 2$. Al reemplazar en nuestra descomposición $xyz$, tendremos que: $a^p = j + 2k\ (\text{dos veces } y) + p - j - k \to p + k$. Ahora tenemos que $a^{p+k}$ y `str::b` sigue siendo $b^{p+1}$. Como $k$ tiene que ser sí o sí mayor o igual a 1, tenemos que $n$ ya no es menor a $m$, por lo cual el lenguaje no es regular.
+
+### Parte (c)
+
+**(4 puntos)** Un compañero propone usar $i = 0$ en lugar del valor que usted eligió. ¿Sirve? Justifique. Otro compañero propone usar la palabra $w' = a^p b^p$. ¿Sirve? Justifique.
+
+Para el primer caso, la explicación del punto b nos sirve: no podemos usar $i = 0$ porque estaríamos achicando $n$, es decir, le estaríamos dando "la razón". Si usáramos $i = 0$ quedaríamos con $j + 0\ (\text{porque eliminamos } y) + p - j - k = p - k$. $a^{p-k}$ sigue siendo menor a $b^{p+1}$, por lo que no logramos nada.
+
+Por otro lado, el otro compañero nos propone la palabra $w'$ alternativa. Directamente podemos ver que no nos servirá, debido a que la palabra no pertenece al lenguaje. El lenguaje nos obliga a que haya una mayor cantidad de letras `str::b` que de letras `str::a`, con $n < m$; el lenguaje $w'$ propuesto tiene $a^p$ y $b^p$, es decir, misma cantidad de letras `str::a` que de letras `str::b`. No podemos probar que el lenguaje no es regular con una palabra que ni siquiera pertenece al lenguaje.

@@ -1,0 +1,5 @@
+title: "Fundamentos de la Computación"
+description: "Estudio de la teoría de la computación y los lenguajes formales. Abarca autómatas finitos determinísticos y no determinísticos, su transformación mediante subconjuntos, la demostración de no regularidad con el lema del bombeo, gramáticas libres de contexto y autómatas de pila."
+order: 8
+color: indigo
+art: math

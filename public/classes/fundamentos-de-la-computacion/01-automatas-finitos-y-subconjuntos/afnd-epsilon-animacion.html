@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root { --text: #e6edf3; --muted: #8b949e; --accent: #818cf8; --surface-2: #1f242c; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; background: transparent;
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  svg { width: 100%; max-width: 680px; height: 225px; display: block; }
+  .state { fill: var(--surface-2); stroke: var(--muted); stroke-width: 2; transition: stroke 0.25s, stroke-width 0.25s; }
+  .state.active { stroke: var(--accent); stroke-width: 3; }
+  .state.done { stroke: #22c55e; stroke-width: 3; }
+  .state-inner { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+  .state.done + .state-inner { stroke: #22c55e; }
+  .arrow { fill: none; stroke: var(--muted); stroke-width: 2; }
+  .lbl { fill: var(--text); font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; }
+  .sym { fill: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; font-weight: 700; text-anchor: middle; }
+  .char-box { fill: var(--surface-2); stroke: var(--muted); stroke-width: 1.4; rx: 8; transition: transform 0.35s ease, fill 0.25s, stroke 0.25s, opacity 0.35s; }
+  .char-txt { fill: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; transition: font-size 0.2s, fill 0.2s; }
+  .char-reading .char-box { stroke: var(--accent); stroke-width: 2.4; transform: scale(1.16); }
+  .char-reading .char-txt { font-size: 20px; font-weight: 800; fill: var(--accent); }
+  .char-consumed .char-box { fill: rgba(239, 68, 68, 0.22); stroke: #ef4444; transform: translateY(42px); opacity: 0; }
+  .char-consumed .char-txt { fill: #ef4444; transform: translateY(42px); opacity: 0; }
+  .char-g { transition: transform 0.45s ease, opacity 0.45s ease; }
+  .sub { fill: var(--muted); font-size: 11.5px; text-anchor: middle; }
+  .pulse { fill: var(--accent); opacity: 0; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 680 225" aria-label="Animación de AFND mostrando transiciones epsilon que avanzan sin consumir caracteres">
+  <defs>
+    <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--muted)" />
+    </marker>
+  </defs>
+
+  <!-- Secuencia de caracteres arriba -->
+  <text class="sub" x="195" y="34">Cadena de entrada:</text>
+  <g id="ch-0" class="char-g" transform="translate(290, 14)">
+    <rect class="char-box" width="40" height="36" /><text class="char-txt" x="20" y="19">a</text>
+  </g>
+  <g id="ch-1" class="char-g" transform="translate(342, 14)">
+    <rect class="char-box" width="40" height="36" /><text class="char-txt" x="20" y="19">b</text>
+  </g>
+  <g id="ch-2" class="char-g" transform="translate(394, 14)">
+    <rect class="char-box" width="40" height="36" /><text class="char-txt" x="20" y="19">a</text>
+  </g>
+
+  <text id="status" class="sub" x="340" y="72">Iniciando en q₀...</text>
+
+  <!-- Flechas del autómata -->
+  <line class="arrow" x1="36" y1="145" x2="78" y2="145" marker-end="url(#ah)" />
+  <path id="p-01" class="arrow" d="M 140 145 L 228 145" marker-end="url(#ah)" />
+  <text class="sym" x="184" y="132">a</text>
+
+  <path id="p-12" class="arrow" d="M 290 145 L 378 145" marker-end="url(#ah)" />
+  <text class="sym" x="334" y="132">ε (gratis)</text>
+
+  <path id="p-23" class="arrow" d="M 440 145 L 528 145" marker-end="url(#ah)" />
+  <text class="sym" x="484" y="132">b</text>
+
+  <!-- Estados q0 -> q1 -> q2 -> q3 -->
+  <circle id="q0" class="state" cx="112" cy="145" r="28" />
+  <text class="lbl" x="112" y="146">q<tspan dy="3" font-size="11">0</tspan></text>
+
+  <circle id="q1" class="state" cx="262" cy="145" r="28" />
+  <text class="lbl" x="262" y="146">q<tspan dy="3" font-size="11">1</tspan></text>
+
+  <circle id="q2" class="state" cx="412" cy="145" r="28" />
+  <text class="lbl" x="412" y="146">q<tspan dy="3" font-size="11">2</tspan></text>
+
+  <circle id="q3" class="state" cx="562" cy="145" r="28" />
+  <circle class="state-inner" cx="562" cy="145" r="22" />
+  <text class="lbl" x="562" y="146">q<tspan dy="3" font-size="11">3</tspan></text>
+
+  <circle id="sig" class="pulse" r="6" cx="112" cy="145" />
+</svg>
+<script>
+  const v = n => { try { return getComputedStyle(parent.document.documentElement).getPropertyValue(n).trim(); } catch { return ""; } };
+  function sync() {
+    ['--text', '--muted', '--accent', '--surface-2'].forEach(k => {
+      const val = v(k);
+      if (val) document.documentElement.style.setProperty(k, val);
+    });
+  }
+  sync();
+  try { new MutationObserver(sync).observe(parent.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] }); } catch {}
+
+  const $ = id => document.getElementById(id);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  function move(pathId, dur) {
+    return new Promise(res => {
+      const el = $(pathId), sig = $('sig'), len = el.getTotalLength(), s = performance.now();
+      sig.style.opacity = '1';
+      function f(now) {
+        const p = Math.min(1, (now - s) / dur);
+        const pt = el.getPointAtLength(p * len);
+        sig.setAttribute('cx', pt.x); sig.setAttribute('cy', pt.y);
+        p < 1 ? requestAnimationFrame(f) : (sig.style.opacity = '0', res());
+      }
+      requestAnimationFrame(f);
+    });
+  }
+
+  async function loop() {
+    while (true) {
+      ['q0', 'q1', 'q2', 'q3'].forEach(id => $(id).classList.remove('active', 'done'));
+      ['ch-0', 'ch-1', 'ch-2'].forEach(id => $(id).classList.remove('char-reading', 'char-consumed'));
+      $('q0').classList.add('active');
+      $('status').textContent = 'En q₀, leyendo carácter "a"...';
+      $('ch-0').classList.add('char-reading');
+      await wait(700);
+
+      // Consume 'a' (se pone rojo y cae)
+      $('ch-0').classList.remove('char-reading');
+      $('ch-0').classList.add('char-consumed');
+      await move('p-01', 550);
+      $('q0').classList.remove('active');
+      $('q1').classList.add('active');
+      $('status').textContent = 'Transición ε: avanza a q₂ SIN consumir la "b"';
+      $('ch-1').classList.add('char-reading');
+      await wait(850);
+
+      // Avanza por epsilon sin consumir 'b'
+      await move('p-12', 650);
+      $('q1').classList.remove('active');
+      $('q2').classList.add('active');
+      $('status').textContent = 'En q₂, ahora sí consume "b" hacia q₃';
+      await wait(650);
+
+      $('ch-1').classList.remove('char-reading');
+      $('ch-1').classList.add('char-consumed');
+      await move('p-23', 550);
+      $('q2').classList.remove('active');
+      $('q3').classList.add('done');
+      $('status').textContent = 'Llegó a q₃; la transición ε no gastó ningún carácter.';
+      await wait(1600);
+    }
+  }
+  loop();
+</script>
+</body>
+</html>

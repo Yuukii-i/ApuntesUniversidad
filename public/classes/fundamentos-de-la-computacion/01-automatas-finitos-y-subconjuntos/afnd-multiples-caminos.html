@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root { --text: #e6edf3; --muted: #8b949e; --accent: #818cf8; --surface-2: #1f242c; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; background: transparent;
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  svg { width: 100%; max-width: 680px; height: 235px; display: block; }
+  .state { fill: var(--surface-2); stroke: var(--muted); stroke-width: 2; }
+  .state-inner { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+  .arrow { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+  .lbl { fill: var(--text); font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; }
+  .sym { fill: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 700; text-anchor: middle; }
+  .sub { fill: var(--muted); font-size: 11.5px; text-anchor: middle; }
+  .ball { transition: opacity 0.2s; }
+  .boom { opacity: 0; transform-box: fill-box; transform-origin: center; transition: opacity 0.25s, transform 0.35s; }
+  .boom.show { opacity: 1; transform: scale(1.35); }
+  .party { opacity: 0; transition: opacity 0.25s; }
+  .party.show { opacity: 1; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 680 235" aria-label="Animación de AFND explorando múltiples caminos con bolitas, explosión en camino muerto y celebración en estado final">
+  <defs>
+    <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--muted)" />
+    </marker>
+  </defs>
+
+  <text id="status" class="sub" x="340" y="24">Cadena "ab" — Sin caminos activos al principio</text>
+
+  <!-- Flechas -->
+  <line class="arrow" x1="48" y1="125" x2="94" y2="125" marker-end="url(#ah)" />
+  <path id="c-top" class="arrow" d="M 150 108 C 210 74, 250 66, 304 66" marker-end="url(#ah)" />
+  <text class="sym" x="225" y="66">a</text>
+
+  <path id="c-bot" class="arrow" d="M 150 142 C 210 176, 250 184, 304 184" marker-end="url(#ah)" />
+  <text class="sym" x="225" y="186">a</text>
+
+  <path id="c-fin" class="arrow" d="M 366 184 L 494 184" marker-end="url(#ah)" />
+  <text class="sym" x="430" y="170">b</text>
+
+  <!-- Estados -->
+  <circle class="state" cx="128" cy="125" r="28" />
+  <text class="lbl" x="128" y="126">q<tspan dy="3" font-size="11">0</tspan></text>
+
+  <circle class="state" cx="336" cy="66" r="28" />
+  <text class="lbl" x="336" y="67">q<tspan dy="3" font-size="11">1</tspan></text>
+  <text class="sub" x="445" y="68">(Sin salida para "b")</text>
+
+  <circle class="state" cx="336" cy="184" r="28" />
+  <text class="lbl" x="336" y="185">q<tspan dy="3" font-size="11">2</tspan></text>
+
+  <circle id="qf" class="state" cx="528" cy="184" r="28" />
+  <circle class="state-inner" cx="528" cy="184" r="22" />
+  <text class="lbl" x="528" y="185">q<tspan dy="3" font-size="11">3</tspan></text>
+
+  <!-- Personajes (bolitas) -->
+  <circle id="b1" class="ball" r="9" cx="128" cy="125" fill="#818cf8" opacity="0" />
+  <circle id="b2" class="ball" r="9" cx="128" cy="125" fill="#38bdf8" opacity="0" />
+
+  <!-- Explosión en q1 -->
+  <g id="boom" class="boom" transform="translate(336, 66)">
+    <polygon points="0,-24 7,-8 23,-14 12,0 24,12 8,10 2,25 -6,11 -22,16 -12,2 -24,-10 -8,-7" fill="#ef4444" />
+  </g>
+
+  <!-- Celebración en q3 -->
+  <g id="party" class="party" transform="translate(528, 184)">
+    <circle r="34" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="5 4" />
+    <circle cx="-38" cy="-26" r="4" fill="#22c55e" />
+    <circle cx="38" cy="-24" r="4" fill="#eab308" />
+    <circle cx="42" cy="18" r="4" fill="#38bdf8" />
+    <text class="sub" x="0" y="-42" style="fill:#22c55e; font-weight:700">¡Camino aceptado!</text>
+  </g>
+</svg>
+<script>
+  const v = n => { try { return getComputedStyle(parent.document.documentElement).getPropertyValue(n).trim(); } catch { return ""; } };
+  function sync() {
+    ['--text', '--muted', '--accent', '--surface-2'].forEach(k => {
+      const val = v(k);
+      if (val) document.documentElement.style.setProperty(k, val);
+    });
+  }
+  sync();
+  try { new MutationObserver(sync).observe(parent.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] }); } catch {}
+
+  const $ = id => document.getElementById(id);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  function moveBall(ballId, pathId, dur) {
+    return new Promise(res => {
+      const b = $(ballId), pEl = $(pathId), len = pEl.getTotalLength(), s = performance.now();
+      b.style.opacity = '1';
+      function f(now) {
+        const t = Math.min(1, (now - s) / dur);
+        const pt = pEl.getPointAtLength(t * len);
+        b.setAttribute('cx', pt.x); b.setAttribute('cy', pt.y);
+        t < 1 ? requestAnimationFrame(f) : res();
+      }
+      requestAnimationFrame(f);
+    });
+  }
+
+  async function loop() {
+    while (true) {
+      $('b1').style.opacity = '0'; $('b2').style.opacity = '0';
+      $('boom').classList.remove('show');
+      $('party').classList.remove('show');
+      $('status').textContent = 'Cadena "ab" — Sin caminos activos al principio';
+      await wait(700);
+
+      // Entra a q0 y lee "a": se bifurca en 2 posibilidades
+      $('b1').setAttribute('cx', '128'); $('b1').setAttribute('cy', '125');
+      $('b1').style.opacity = '1';
+      $('status').textContent = 'Lee "a": se crean dos posibilidades (q₁ y q₂)';
+      await wait(450);
+
+      await Promise.all([
+        moveBall('b1', 'c-top', 650),
+        moveBall('b2', 'c-bot', 650)
+      ]);
+      await wait(450);
+
+      // Lee "b": q1 no tiene salida (explota), q2 avanza a q3 (celebra)
+      $('status').textContent = 'Lee "b": el camino en q₁ muere (explota), el de q₂ llega al final';
+      $('b1').style.opacity = '0';
+      $('boom').classList.add('show');
+      await moveBall('b2', 'c-fin', 650);
+      $('party').classList.add('show');
+      await wait(1750);
+    }
+  }
+  loop();
+</script>
+</body>
+</html>
